@@ -946,10 +946,21 @@
 
             <div>
                 <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sekali Bayar Selamanya</p>
-                <h3 class="font-display font-extrabold text-3xl text-slate-900 dark:text-white tracking-tight">Rp99.000</h3>
+                <h3 id="upgrade-modal-price" class="font-display font-extrabold text-3xl text-slate-900 dark:text-white tracking-tight">Rp99.000</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Buka <strong>kantong tanpa batas</strong> dan semua kategori selamanya.
                 </p>
+            </div>
+
+            <!-- Area Gambar QRIS DANA -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+                <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Scan QRIS DANA</p>
+                <div class="bg-white p-2 rounded-xl inline-block shadow-xs">
+                    <img id="upgrade-modal-qris-img" src="qris-dana.png" alt="QRIS DANA"
+                         onerror="this.src='https://placehold.co/220x220/FFFFFF/0F172A?text=QRIS+DANA'"
+                         class="w-48 h-48 object-contain rounded-lg mx-auto">
+                </div>
+                <p class="text-[10px] text-slate-400">Nominal transfer: <strong id="upgrade-modal-qris-price" class="text-slate-700 dark:text-slate-200">Rp99.000</strong> • a.n. Epilion</p>
             </div>
 
             <!-- Area Gambar QRIS DANA -->
@@ -1465,6 +1476,14 @@
                 if (error || !data) return;
 
                 globalAppConfig = { ...globalAppConfig, ...data };
+
+                // 0. Perbarui harga Upgrade Pro di modal sesuai pengaturan Admin
+                const proPriceNum = Number(globalAppConfig.pro_price) || 99000;
+                const proPriceFormatted = formatMoney(proPriceNum);
+                const upgradePriceEl = document.getElementById('upgrade-modal-price');
+                const upgradeQrisPriceEl = document.getElementById('upgrade-modal-qris-price');
+                if (upgradePriceEl) upgradePriceEl.textContent = proPriceFormatted;
+                if (upgradeQrisPriceEl) upgradeQrisPriceEl.textContent = proPriceFormatted;
 
                 // 1. Terapkan Mode Maintenance
                 const maintEl = document.getElementById('maintenance-overlay');
