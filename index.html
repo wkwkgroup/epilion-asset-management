@@ -114,13 +114,13 @@
             <div class="text-center space-y-2.5">
                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 via-orange-500/15 to-emerald-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-500"></i>
-                    <span>Supabase Cloud • Secured with RLS</span>
+                    <span>Supabase Cloud • Secured with Row-Level Security</span>
                 </div>
-                <h1 class="font-display font-extrabold text-2xl sm:text-3xl bg-gradient-to-r from-slate-950 via-slate-800 to-indigo-950 dark:from-white dark:via-slate-100 dark:to-amber-200 bg-clip-text text-transparent tracking-tight leading-tight">
-                    Kelola Kantong & Pertumbuhan Aset dalam Satu Layar
+                <h1 class="font-display font-extrabold text-xl sm:text-2xl bg-gradient-to-r from-slate-950 via-slate-800 to-indigo-950 dark:from-white dark:via-slate-100 dark:to-amber-200 bg-clip-text text-transparent tracking-tight leading-snug">
+                    Pantau Kantong & Aset Anda
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300/80 leading-relaxed">
-                    Pantau Deposito, Dana Darurat, ETF, Saham, Cash & Lainnya secara real-time. Akun Free gratis hingga 2 kantong.
+                <p class="text-xs text-slate-600 dark:text-slate-300/80 max-w-xs mx-auto leading-relaxed">
+                    Kelola semua aset secara real-time. Gratis hingga 2 kantong.
                 </p>
             </div>
 
@@ -206,13 +206,13 @@
                 </button>
 
                 <p class="text-[11px] text-center text-slate-400 leading-relaxed">
-                    Mode Tamu menggunakan data contoh lokal dan <strong>tidak menyimpan</strong> ke Supabase.
+                    Mode Tamu menggunakan data contoh lokal dan <strong>tidak menyimpan</strong> ke Database.
                 </p>
             </div>
         </div>
 
         <div class="max-w-lg mx-auto text-center text-[11px] text-slate-400">
-            &copy; 2026 Epilion Asset Management • Powered by Supabase RLS
+            &copy; 2026 Epilion Asset Management
         </div>
     </div>
 
@@ -235,7 +235,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="header-sync-pill" onclick="openModal('modal-sync')" title="Status sinkronisasi Supabase"
+                    <button id="header-sync-pill" onclick="openModal('modal-sync')" title="Status sinkronisasi Database"
                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-800/90 border border-slate-300/80 dark:border-slate-700/80 shadow-xs hover:border-emerald-500/60 transition cursor-pointer">
                         <span class="relative flex h-2 w-2 shrink-0">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -253,7 +253,7 @@
                 <div class="flex items-center gap-2 min-w-0">
                     <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 shrink-0"></i>
                     <p class="text-[11px] font-medium text-slate-700 dark:text-amber-200 truncate">
-                        <strong>Mode Tamu (Simulasi):</strong> Data contoh terpisah & tidak tersimpan ke Cloud.
+                        <strong>Mode Tamu (Simulasi):</strong> Data contoh lokal & tidak tersimpan ke Database.
                     </p>
                 </div>
                 <button type="button" onclick="logoutSession()"
@@ -281,7 +281,7 @@
                                 class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-600 dark:text-amber-400 transition cursor-pointer shrink-0">
                             <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="openModal('modal-sync')" title="Status Sinkronisasi Supabase"
+                        <button onclick="openModal('modal-sync')" title="Status Sinkronisasi"
                                 class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer shrink-0">
                             <i data-lucide="cloud-check" class="w-4 h-4 text-emerald-500"></i>
                         </button>
@@ -356,7 +356,7 @@
                     </button>
                 </div>
 
-                <!-- Grafik Utama Total Equity -->
+                <!-- Grafik Utama Total Equity (Interaktif: Klik & Seret) -->
                 <section class="bg-white dark:bg-[#111613] border border-slate-300/85 dark:border-slate-800 rounded-[26px] p-5 sm:p-6 shadow-card">
                     <div class="flex items-start justify-between gap-3 mb-3">
                         <div>
@@ -384,12 +384,14 @@
                         </div>
                     </div>
 
-                    <div class="relative w-full select-none mt-2">
-                        <div id="equity-chart-tooltip" class="hidden absolute top-1 left-2 z-10 px-2.5 py-1 rounded-lg bg-slate-900/90 dark:bg-slate-800 text-white text-[11px] font-semibold shadow-md pointer-events-none"></div>
-                        <div id="equity-svg-container" class="w-full h-56 sm:h-64"></div>
+                    <!-- Area Grafik Proporsional di Tengah dengan Interaksi Klik & Seret -->
+                    <div class="relative w-full select-none mt-2 flex flex-col items-center justify-center">
+                        <div id="equity-chart-tooltip" class="hidden absolute top-2 left-3 z-10 px-2.5 py-1.5 rounded-xl bg-slate-900/95 dark:bg-slate-800/95 border border-slate-700/80 text-white text-[11px] font-semibold shadow-lg pointer-events-none"></div>
+                        <div id="equity-svg-container" class="w-full h-56 sm:h-64 flex items-center justify-center touch-none cursor-crosshair"></div>
+                        <p class="text-[10px] text-slate-400 mt-1 text-center">Klik & seret grafik untuk melihat nilai sesuai tanggal</p>
                     </div>
 
-                    <div class="grid grid-cols-6 gap-1.5 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                    <div class="grid grid-cols-6 gap-1.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
                         <button onclick="setPortfolioRange('1W')" data-range="1W" class="range-btn py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">1W</button>
                         <button onclick="setPortfolioRange('1M')" data-range="1M" class="range-btn py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">1M</button>
                         <button onclick="setPortfolioRange('3M')" data-range="3M" class="range-btn py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">3M</button>
@@ -440,7 +442,7 @@
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <div>
                             <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Riwayat Pertumbuhan Ekuitas</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis tersimpan ke Supabase dengan Row Level Security</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Catatan histori nilai aset berdasarkan tanggal</p>
                         </div>
                         <span id="equity-points-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
                             0 Titik
@@ -545,7 +547,7 @@
                     </button>
                 </div>
 
-                <!-- Sinkronisasi Supabase & Keamanan Data (Tampil juga di Mode Tamu) -->
+                <!-- Sinkronisasi & Keamanan Data -->
                 <div id="settings-cloud-card" class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 rounded-[24px] p-5 shadow-card space-y-3.5">
                     <div class="flex items-start gap-3">
                         <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -564,9 +566,6 @@
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/60 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                             🔒 Ruang Data Privat
                         </span>
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/60 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
-                            🛡️ Terisolasi (RLS)
-                        </span>
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
                             ✓ 1 Akun 1 Akses
                         </span>
@@ -579,7 +578,7 @@
                         </div>
 
                         <button onclick="fetchFromSupabase(false)" class="w-full bg-brand-primary hover:bg-indigo-600 text-white font-semibold text-xs py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
-                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tarik Data Terbaru dari Supabase
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tarik Data Terbaru
                         </button>
                     </div>
                 </div>
@@ -821,13 +820,13 @@
     <div id="modal-sync" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[24px] max-w-sm w-full p-6 shadow-xl">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Sinkronisasi Supabase</h3>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Sinkronisasi Data</h3>
                 <button onclick="closeModal('modal-sync')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
-                Data Anda disimpan secara aman di <strong>Supabase</strong> dengan proteksi <strong>Row Level Security (RLS)</strong>. Hanya akun Anda sendiri yang dapat mengakses data ini.
+                Data Anda disimpan secara aman di database cloud. Hanya akun Anda sendiri yang dapat mengakses data ini.
             </p>
             <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-xl mb-4 space-y-1.5 text-[11px]">
                 <div class="flex items-center justify-between gap-2">
@@ -1018,11 +1017,11 @@
     <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none"></div>
 
     <!-- =========================================================
-         LOGIKA JAVASCRIPT (SUPABASE EDITION)
+         LOGIKA JAVASCRIPT
     ========================================================== -->
     <script>
         /* =========================================================
-           1. KONFIGURASI SUPABASE (GANTI DENGAN KREDENSIAL ANDA)
+           1. KONFIGURASI SUPABASE
         ========================================================== */
         const SUPABASE_URL = 'https://njsrsqbwgbzchesukuny.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc3JzcWJ3Z2J6Y2hlc3VrdW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTIzMjYsImV4cCI6MjExMjkyODMyNn0.cL8UKClLwpgYHc7ZOrbTM9t7POJaXEXQmDH6e8xmOcs';
@@ -1093,8 +1092,12 @@
         let selectedEditIcon = 'shield-check';
         let pendingWalletReview = null;
 
+        // State interaksi grafik (klik & seret)
+        let currentChartCoords = [];
+        let isChartScrubbing = false;
+
         /* =========================================================
-           2. AUTENTIKASI SUPABASE (LOGIN, REGISTRASI & MODE TAMU)
+           2. AUTENTIKASI (LOGIN, REGISTRASI & MODE TAMU)
         ========================================================== */
         function loadAuthSession() {
             try {
@@ -1274,9 +1277,11 @@
                 lastSyncTime: null,
                 wallets: demoWallets,
                 equityHistory: [
-                    { id: 'g-eq-1', date: new Date(now - 60 * day).toISOString(), value: 81000000, note: 'Saldo Awal', walletBreakdown: {} },
-                    { id: 'g-eq-2', date: new Date(now - 30 * day).toISOString(), value: 88000000, note: 'Topup Bulanan', walletBreakdown: {} },
-                    { id: 'g-eq-3', date: new Date(now - 2 * day).toISOString(), value: 95000000, note: 'Valuasi Terkini', walletBreakdown: {} }
+                    { id: 'g-eq-1', date: new Date(now - 90 * day).toISOString(), value: 76000000, note: 'Saldo Awal', walletBreakdown: {} },
+                    { id: 'g-eq-2', date: new Date(now - 60 * day).toISOString(), value: 81000000, note: 'Topup Rutin', walletBreakdown: {} },
+                    { id: 'g-eq-3', date: new Date(now - 30 * day).toISOString(), value: 88000000, note: 'Topup Bulanan', walletBreakdown: {} },
+                    { id: 'g-eq-4', date: new Date(now - 14 * day).toISOString(), value: 91500000, note: 'Imbal Hasil Deposito', walletBreakdown: {} },
+                    { id: 'g-eq-5', date: new Date(now - 2 * day).toISOString(), value: 95000000, note: 'Valuasi Terkini', walletBreakdown: {} }
                 ]
             };
         }
@@ -1365,7 +1370,7 @@
                 upgradeBtn.classList.add('hidden');
             } else if (guest) {
                 planTitle.textContent = 'Mode Tamu (Simulasi)';
-                planDesc.textContent = 'Daftar akun untuk menyimpan data ke Supabase';
+                planDesc.textContent = 'Daftar akun untuk menyimpan data ke Database';
                 upgradeBtn.classList.add('hidden');
             } else {
                 planTitle.textContent = 'Paket Free';
@@ -1394,7 +1399,7 @@
         }
 
         /* =========================================================
-           3. OPERASI CRUD SUPABASE (RLS PROTECTED)
+           3. OPERASI CRUD DATABASE
         ========================================================== */
         async function fetchFromSupabase(silent = true) {
             if (!authSession || isGuestMode()) return;
@@ -1429,10 +1434,10 @@
                 appState.lastSyncTime = new Date().toISOString();
                 saveState();
                 renderAll();
-                if (!silent) showToast('Data tersinkron dengan Supabase!');
+                if (!silent) showToast('Data tersinkron dengan Database!');
             } catch (err) {
                 console.error('Supabase fetch error:', err);
-                if (!silent) showToast('Gagal memuat data dari Supabase', 'error');
+                if (!silent) showToast('Gagal memuat data dari Database', 'error');
             } finally {
                 setSyncStatusIndicator('Tersinkron');
             }
@@ -1571,10 +1576,10 @@
         function formatCompactAxis(val) {
             const num = Number(val) || 0;
             if (num === 0) return '0';
-            if (num >= 1e12) return (num / 1e12).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' T';
-            if (num >= 1e9) return (num / 1e9).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' M';
-            if (num >= 1e6) return (num / 1e6).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' jt';
-            if (num >= 1e3) return Math.round(num / 1e3) + ' rb';
+            if (num >= 1e12) return (num / 1e12).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'M';
+            if (num >= 1e6) return (num / 1e6).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'jt';
+            if (num >= 1e3) return Math.round(num / 1e3) + 'rb';
             return String(Math.round(num));
         }
 
@@ -2098,6 +2103,88 @@
             document.getElementById('periodic-growth-chart-container').innerHTML = `<div class="flex items-end justify-between gap-2 pt-2 px-1 border-b border-slate-100 dark:border-slate-700/60 pb-2">${series.map((s, i) => `<div class="flex-1 flex flex-col items-center gap-1.5 min-w-0"><span class="text-[10px] font-bold ${!s.hasPrev ? 'text-slate-400' : (s.delta >= 0 ? 'text-emerald-500' : 'text-red-500')}">${!s.hasPrev ? 'Awal' : `${s.delta >= 0 ? '+' : ''}${s.pct.toFixed(1)}%`}</span><div class="w-full h-24 flex items-end justify-center px-1"><div style="height:${Math.max(12, Math.round((s.value / maxVal) * 100))}%" class="w-full max-w-[38px] rounded-t-xl ${i === series.length - 1 ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}"></div></div><p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${s.label}</p></div>`).join('')}</div>`;
         }
 
+        /* =========================================================
+           INTERAKSI KLIK & SERET (SCRUBBING) GRAFIK TOTAL EQUITY
+        ========================================================== */
+        function updateChartScrub(clientX) {
+            const svgEl = document.getElementById('equity-main-svg');
+            const cursorLine = document.getElementById('equity-cursor-line');
+            const cursorDot = document.getElementById('equity-cursor-dot');
+            const tooltip = document.getElementById('equity-chart-tooltip');
+            if (!svgEl || !cursorLine || !cursorDot || !tooltip || currentChartCoords.length === 0) return;
+
+            const rect = svgEl.getBoundingClientRect();
+            const svgW = 500;
+            const relX = ((clientX - rect.left) / rect.width) * svgW;
+
+            // Cari titik terdekat secara horizontal
+            let nearest = currentChartCoords[0];
+            let minDist = Math.abs(nearest.x - relX);
+            for (let i = 1; i < currentChartCoords.length; i++) {
+                const d = Math.abs(currentChartCoords[i].x - relX);
+                if (d < minDist) {
+                    minDist = d;
+                    nearest = currentChartCoords[i];
+                }
+            }
+
+            cursorLine.setAttribute('x1', nearest.x.toFixed(1));
+            cursorLine.setAttribute('x2', nearest.x.toFixed(1));
+            cursorLine.setAttribute('opacity', '1');
+            cursorDot.setAttribute('cx', nearest.x.toFixed(1));
+            cursorDot.setAttribute('cy', nearest.y.toFixed(1));
+            cursorDot.setAttribute('opacity', '1');
+
+            tooltip.classList.remove('hidden');
+            tooltip.innerHTML = `<div class="text-[10px] text-slate-400 font-medium">${formatShortIndoDate(nearest.pt.date)}${nearest.pt.note ? ' • ' + nearest.pt.note : ''}</div><div class="font-display font-extrabold text-xs text-white mt-0.5">${formatMoney(nearest.pt.value, true)}</div>`;
+
+            // Posisikan tooltip agar tidak keluar area
+            const pctX = (nearest.x / svgW) * 100;
+            if (pctX > 65) {
+                tooltip.style.left = 'auto';
+                tooltip.style.right = '12px';
+            } else {
+                tooltip.style.right = 'auto';
+                tooltip.style.left = Math.max(8, pctX - 10) + '%';
+            }
+        }
+
+        function clearChartScrub() {
+            const cursorLine = document.getElementById('equity-cursor-line');
+            const cursorDot = document.getElementById('equity-cursor-dot');
+            const tooltip = document.getElementById('equity-chart-tooltip');
+            if (cursorLine) cursorLine.setAttribute('opacity', '0');
+            if (cursorDot) cursorDot.setAttribute('opacity', '0');
+            if (tooltip) tooltip.classList.add('hidden');
+        }
+
+        function attachEquityChartEvents() {
+            const svgEl = document.getElementById('equity-main-svg');
+            if (!svgEl) return;
+
+            svgEl.addEventListener('pointerdown', (e) => {
+                isChartScrubbing = true;
+                svgEl.setPointerCapture(e.pointerId);
+                updateChartScrub(e.clientX);
+            });
+            svgEl.addEventListener('pointermove', (e) => {
+                if (isChartScrubbing || e.pointerType === 'mouse') {
+                    updateChartScrub(e.clientX);
+                }
+            });
+            svgEl.addEventListener('pointerup', (e) => {
+                isChartScrubbing = false;
+                try { svgEl.releasePointerCapture(e.pointerId); } catch (_) {}
+            });
+            svgEl.addEventListener('pointerleave', () => {
+                if (!isChartScrubbing) clearChartScrub();
+            });
+            svgEl.addEventListener('pointercancel', () => {
+                isChartScrubbing = false;
+                clearChartScrub();
+            });
+        }
+
         function renderPortfolioTab() {
             const total = getTotalWalletsBalance();
             document.getElementById('portfolio-total-equity').textContent = formatMoney(total, true);
@@ -2115,13 +2202,67 @@
             deltaEl.className = `inline-flex items-center gap-1.5 mt-2 text-xs font-semibold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
             deltaEl.innerHTML = `<span>${isPositive ? '+' : '-'}${formatMoney(Math.abs(diff), true)} (${isPositive ? '+' : ''}${pct.toFixed(2)}%)</span> <span class="text-slate-400 font-normal">periode ${portfolioRange}</span>`;
 
-            const w = 420, h = 200, pL = 8, pR = 52, pT = 14, pB = 26, plotW = w - pL - pR, plotH = h - pT - pB;
-            const maxV = Math.max(...renderPts.map(p => p.value), total, 1) * 1.05;
-            const coords = renderPts.map((pt, i) => ({ x: pL + (i / (renderPts.length - 1)) * plotW, y: pT + plotH - (pt.value / maxV) * plotH, pt }));
-            const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-            const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${pT + plotH} L ${coords[0].x.toFixed(1)} ${pT + plotH} Z`;
+            // Dimensi & padding proporsional di tengah
+            const w = 500, h = 220;
+            const pL = 18, pR = 56, pT = 22, pB = 28;
+            const plotW = w - pL - pR;
+            const plotH = h - pT - pB;
+
+            const vals = renderPts.map(p => Number(p.value) || 0);
+            const minRaw = Math.min(...vals);
+            const maxRaw = Math.max(...vals);
+            const span = Math.max(maxRaw - minRaw, maxRaw * 0.1, 1);
+            const minV = Math.max(0, minRaw - span * 0.18);
+            const maxV = maxRaw + span * 0.18;
+            const vRange = Math.max(maxV - minV, 1);
+
+            currentChartCoords = renderPts.map((pt, i) => ({
+                x: pL + (i / (renderPts.length - 1)) * plotW,
+                y: pT + plotH - (((Number(pt.value) || 0) - minV) / vRange) * plotH,
+                pt
+            }));
+
+            const linePath = currentChartCoords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+            const areaPath = `${linePath} L ${currentChartCoords[currentChartCoords.length - 1].x.toFixed(1)} ${pT + plotH} L ${currentChartCoords[0].x.toFixed(1)} ${pT + plotH} Z`;
             const lineColor = isPositive ? '#10B981' : '#EF4444';
-            document.getElementById('equity-svg-container').innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full h-full"><defs><linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lineColor}" stop-opacity="0.28"/><stop offset="100%" stop-color="${lineColor}" stop-opacity="0.01"/></linearGradient></defs><path d="${areaPath}" fill="url(#eqGrad)"/><path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+            // Garis grid horizontal & label sumbu Y
+            const gridSteps = [0, 0.5, 1];
+            const gridSvg = gridSteps.map(step => {
+                const gy = pT + plotH - step * plotH;
+                const gVal = minV + step * vRange;
+                const axisLabel = appState.hideBalance ? '••••' : formatCompactAxis(gVal);
+                return `<line x1="${pL}" y1="${gy.toFixed(1)}" x2="${pL + plotW}" y2="${gy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 3" class="text-slate-500"/><text x="${pL + plotW + 8}" y="${(gy + 3.5).toFixed(1)}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600">${axisLabel}</text>`;
+            }).join('');
+
+            // Label tanggal sumbu X (awal, tengah, akhir)
+            const firstLabel = formatShortIndoDate(renderPts[0].date);
+            const midIdx = Math.floor((renderPts.length - 1) / 2);
+            const midLabel = formatShortIndoDate(renderPts[midIdx].date);
+            const lastLabel = formatShortIndoDate(renderPts[renderPts.length - 1].date);
+
+            const dotsSvg = currentChartCoords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.8" fill="${lineColor}" stroke="white" stroke-width="1.2" class="dark:stroke-[#111613]"/>`).join('');
+
+            document.getElementById('equity-svg-container').innerHTML = `
+                <svg id="equity-main-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" class="w-full h-full mx-auto block select-none">
+                    <defs>
+                        <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.01"/>
+                        </linearGradient>
+                    </defs>
+                    ${gridSvg}
+                    <path d="${areaPath}" fill="url(#eqGrad)"/>
+                    <path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    ${dotsSvg}
+                    <text x="${pL}" y="${h - 8}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600" text-anchor="start">${firstLabel}</text>
+                    ${renderPts.length > 2 ? `<text x="${(pL + plotW / 2).toFixed(1)}" y="${h - 8}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600" text-anchor="middle">${midLabel}</text>` : ''}
+                    <text x="${pL + plotW}" y="${h - 8}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600" text-anchor="end">${lastLabel}</text>
+                    <line id="equity-cursor-line" x1="0" y1="${pT}" x2="0" y2="${pT + plotH}" stroke="${lineColor}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0" pointer-events="none"/>
+                    <circle id="equity-cursor-dot" cx="0" cy="0" r="5" fill="${lineColor}" stroke="white" stroke-width="2" opacity="0" pointer-events="none"/>
+                </svg>
+            `;
+            attachEquityChartEvents();
 
             const lastMom = computePeriodicSeries('MoM').slice(-1)[0] || { delta: 0, pct: 0 };
             const lastYoy = computePeriodicSeries('YoY').slice(-1)[0] || { delta: 0, pct: 0 };
