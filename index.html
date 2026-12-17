@@ -977,7 +977,7 @@
         </div>
     </div>
 
-    <!-- Modal 8: Info Sesi Akun -->
+    <!-- Modal 8: Info Sesi Akun & Ubah Username -->
     <div id="modal-account-session" onclick="if(event.target === this) closeModal('modal-account-session')" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[26px] max-w-sm w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
@@ -987,19 +987,26 @@
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Pengaturan Akun</h3>
-                        <p class="text-[11px] text-slate-400">Informasi sesi aktif Anda</p>
+                        <p class="text-[11px] text-slate-400">Ubah username & informasi sesi aktif</p>
                     </div>
                 </div>
                 <button onclick="closeModal('modal-account-session')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl mb-4 space-y-2 text-xs border border-slate-200/70 dark:border-slate-700/70">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400">Nama Lengkap</span>
-                    <span id="modal-session-name" class="font-bold text-slate-800 dark:text-white">Pengguna</span>
+            <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl mb-4 space-y-2.5 text-xs border border-slate-200/70 dark:border-slate-700/70">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Username / Nama Tampilan</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="modal-session-name-input" placeholder="Masukkan username baru" maxlength="40"
+                               class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-amber-500">
+                        <button type="button" id="btn-save-username" onclick="handleUpdateUsername()"
+                                class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 transition cursor-pointer">
+                            Simpan
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
                     <span class="text-slate-400">Email</span>
                     <span id="modal-session-user" class="font-mono text-slate-600 dark:text-slate-300 text-[11px]">email@domain.com</span>
                 </div>
@@ -1068,7 +1075,9 @@
         ========================================================== */
         const SUPABASE_URL = 'https://njsrsqbwgbzchesukuny.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc3JzcWJ3Z2J6Y2hlc3VrdW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTIzMjYsImV4cCI6MjExMjkyODMyNn0.cL8UKClLwpgYHc7ZOrbTM9t7POJaXEXQmDH6e8xmOcs';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
 
         const FREE_PLAN_MAX_WALLETS = 2;
         const STORAGE_KEY = 'epilion_supabase_cache_v1';
@@ -1226,6 +1235,11 @@
             const submitBtn = document.getElementById('auth-submit-btn');
 
             errorEl.classList.add('hidden');
+            if (!supabaseClient) {
+                errorEl.textContent = 'Supabase SDK gagal dimuat. Pastikan koneksi internet aktif atau gunakan Mode Tamu.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
             if (SUPABASE_URL.includes('GANTI_DENGAN')) {
                 errorEl.textContent = 'Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu di dalam file index.html.';
                 errorEl.classList.remove('hidden');
@@ -1438,83 +1452,51 @@
 
         function openAccountSessionModal() {
             if (!authSession) return;
-            document.getElementById('modal-session-name').textContent = authSession.fullName;
+            const nameInput = document.getElementById('modal-session-name-input');
+            if (nameInput) nameInput.value = authSession.fullName || '';
             document.getElementById('modal-session-user').textContent = authSession.email;
             document.getElementById('modal-session-role').textContent = isGuestMode() ? 'Mode Tamu' : (isProLifetime() ? 'Pro' : 'Free Plan (Maks 2 Kantong)');
             openModal('modal-account-session');
         }
 
-        function openWhatsAppUpgradeConfirmation() {
-            const ADMIN_WA_NUMBER = globalAppConfig.admin_wa_number || '6282113274649';
-            const proPriceText = formatMoney(globalAppConfig.pro_price || 99000);
-            const userEmail = (authSession && authSession.email) ? authSession.email : '-';
-            const userName = (authSession && authSession.fullName) ? authSession.fullName : 'Pengguna';
-            const message = `Halo Admin Epilion, saya sudah transfer *${proPriceText}* via QRIS DANA untuk upgrade *Pro*.\n\nNama: ${userName}\nEmail Akun: ${userEmail}\n\nMohon bantu aktivasi ya (bukti transfer terlampir).`;
-            const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-        }
+        async function handleUpdateUsername() {
+            if (!authSession) return;
+            const input = document.getElementById('modal-session-name-input');
+            const btn = document.getElementById('btn-save-username');
+            const newName = (input.value || '').trim();
+            if (!newName) {
+                showToast('Username tidak boleh kosong', 'error');
+                return;
+            }
 
-        async function loadGlobalAppSettings() {
-            if (SUPABASE_URL.includes('GANTI_DENGAN')) return;
+            if (isGuestMode()) {
+                authSession.fullName = newName;
+                saveAuthSession(authSession);
+                updateAuthGateVisibility();
+                showToast('Username simulasi diperbarui!');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '...';
             try {
-                const { data, error } = await supabaseClient
-                    .from('app_settings')
-                    .select('*')
-                    .eq('id', 1)
-                    .single();
-                if (error || !data) return;
+                const { error: profileErr } = await supabaseClient
+                    .from('profiles')
+                    .update({ full_name: newName })
+                    .eq('id', authSession.userId);
+                if (profileErr) throw profileErr;
 
-                globalAppConfig = { ...globalAppConfig, ...data };
+                await supabaseClient.auth.updateUser({ data: { full_name: newName } }).catch(() => {});
 
-                // 0. Perbarui harga Upgrade Pro di modal sesuai pengaturan Admin
-                const proPriceNum = Number(globalAppConfig.pro_price) || 99000;
-                const proPriceFormatted = formatMoney(proPriceNum);
-                const upgradePriceEl = document.getElementById('upgrade-modal-price');
-                const upgradeQrisPriceEl = document.getElementById('upgrade-modal-qris-price');
-                if (upgradePriceEl) upgradePriceEl.textContent = proPriceFormatted;
-                if (upgradeQrisPriceEl) upgradeQrisPriceEl.textContent = proPriceFormatted;
-
-                // 1. Terapkan Mode Maintenance
-                const maintEl = document.getElementById('maintenance-overlay');
-                if (maintEl) {
-                    maintEl.classList.toggle('hidden', !data.maintenance_mode);
-                    maintEl.classList.toggle('flex', Boolean(data.maintenance_mode));
-                }
-
-                // 2. Terapkan Banner Pengumuman Global
-                const bannerEl = document.getElementById('global-announcement-banner');
-                const bannerText = document.getElementById('global-announcement-text');
-                if (bannerEl && bannerText) {
-                    const msg = (data.announcement || '').trim();
-                    bannerText.textContent = msg;
-                    bannerEl.classList.toggle('hidden', !msg);
-                }
-
-                // 3. Terapkan Pop-up Update / Versi Terbaru (Changelog)
-                if (data.release_active && (data.release_title || data.release_notes)) {
-                    const seenKey = 'epilion_seen_release_' + (data.app_version || 'v1.0.0') + '_' + (data.release_title || '');
-                    if (!localStorage.getItem(seenKey)) {
-                        document.getElementById('release-modal-version').textContent = data.app_version || 'v1.0.0';
-                        document.getElementById('release-modal-title').textContent = data.release_title || 'Pembaruan Terbaru';
-                        const notesList = (data.release_notes || '')
-                            .split('\n')
-                            .map(line => line.replace(/^[-•*]\s*/, '').trim())
-                            .filter(Boolean);
-                        document.getElementById('release-modal-notes').innerHTML = notesList.length > 0
-                            ? notesList.map(n => `<li>${n}</li>`).join('')
-                            : '<li>Peningkatan performa dan stabilitas aplikasi.</li>';
-                        const modal = document.getElementById('modal-release-notes');
-                        modal.dataset.seenKey = seenKey;
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
-                    }
-                }
-
-                // 4. Refresh tampilan kuota kantong & ikon
-                renderAll();
-                if (window.lucide) lucide.createIcons();
+                authSession.fullName = newName;
+                saveAuthSession(authSession);
+                updateAuthGateVisibility();
+                showToast('Username berhasil diperbarui!');
             } catch (err) {
-                console.warn('Gagal memuat app_settings:', err);
+                showToast('Gagal mengubah username: ' + (err.message || 'Error'), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan';
             }
         }
 
@@ -2536,8 +2518,10 @@
         document.addEventListener('DOMContentLoaded', async () => {
             updateAuthGateVisibility();
             renderAll();
-            await loadGlobalAppSettings();
-            if (!isGuestMode() && !SUPABASE_URL.includes('GANTI_DENGAN')) {
+            if (typeof loadGlobalAppSettings === 'function') {
+                await loadGlobalAppSettings();
+            }
+            if (supabaseClient && !isGuestMode() && !SUPABASE_URL.includes('GANTI_DENGAN')) {
                 const { data } = await supabaseClient.auth.getSession();
                 if (data && data.session && data.session.user) {
                     await bootstrapSupabaseSession(data.session.user);
