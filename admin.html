@@ -23,10 +23,39 @@
         }
     </script>
     <style>
+        :root {
+            --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+        }
         body {
             background: radial-gradient(circle at 18% 12%, #1E1B4B 0%, #090D16 48%, #030712 100%);
             min-height: 100vh;
             color: #F1F5F9;
+        }
+        @keyframes epFadeSlideUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.988); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes epModalPop {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .motion-enter {
+            animation: epFadeSlideUp 0.42s var(--ease-premium) both;
+        }
+        .motion-modal {
+            animation: epModalPop 0.34s var(--ease-premium) both;
+        }
+        button, a, input, select, textarea {
+            transition: transform 0.24s var(--ease-premium), background-color 0.28s var(--ease-premium), border-color 0.28s var(--ease-premium), color 0.24s var(--ease-premium), box-shadow 0.28s var(--ease-premium), opacity 0.24s var(--ease-premium);
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+        .motion-card {
+            transition: transform 0.32s var(--ease-premium), border-color 0.3s var(--ease-premium), box-shadow 0.32s var(--ease-premium);
+        }
+        .motion-card:hover {
+            transform: translateY(-2px);
         }
     </style>
 </head>
@@ -294,9 +323,18 @@
     <script>
         const SUPABASE_URL = 'https://njsrsqbwgbzchesukuny.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc3JzcWJ3Z2J6Y2hlc3VrdW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTIzMjYsImV4cCI6MjExMjkyODMyNn0.cL8UKClLwpgYHc7ZOrbTM9t7POJaXEXQmDH6e8xmOcs';
-        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
+        let supabaseClient = null;
+        function initSupabase() {
+            try {
+                if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
+                    return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                }
+            } catch (err) {
+                console.warn('Supabase client gagal diinisialisasi:', err);
+            }
+            return null;
+        }
+        supabaseClient = initSupabase();
 
         let allUsers = [];
         let activeFilter = 'all';
@@ -322,8 +360,14 @@
 
         function switchAdminTab(tab) {
             const isUsers = tab === 'users';
-            document.getElementById('admin-tab-users').classList.toggle('hidden', !isUsers);
-            document.getElementById('admin-tab-settings').classList.toggle('hidden', isUsers);
+            const usersEl = document.getElementById('admin-tab-users');
+            const settingsEl = document.getElementById('admin-tab-settings');
+            usersEl.classList.toggle('hidden', !isUsers);
+            settingsEl.classList.toggle('hidden', isUsers);
+            const activeEl = isUsers ? usersEl : settingsEl;
+            activeEl.classList.remove('motion-enter');
+            void activeEl.offsetWidth;
+            activeEl.classList.add('motion-enter');
             document.getElementById('admin-tab-btn-users').className = isUsers
                 ? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5'
                 : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5';
@@ -495,27 +539,11 @@
             const m = document.getElementById('modal-delete-user');
             m.classList.remove('hidden');
             m.classList.add('flex');
-        }
-
-        function closeDeleteUserModal() {
-            const m = document.getElementById('modal-delete-user');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        async function confirmDeleteUser() {
-            if (!supabaseClient) return;
-            const userId = document.getElementById('delete-user-id').value;
-            try {
-                const { error } = await supabaseClient.rpc('admin_delete_user', { target_user_id: userId });
-                if (error) throw error;
-                allUsers = allUsers.filter(u => u.user_id !== userId);
-                updateStats();
-                renderUsersTable();
-                closeDeleteUserModal();
-                showToast('User berhasil dihapus');
-            } catch (err) {
-                showToast('Gagal menghapus user: ' + err.message, 'error');
+            const card = m.firstElementChild;
+            if (card) {
+                card.classList.remove('motion-modal');
+                void card.offsetWidth;
+                card.classList.add('motion-modal');
             }
         }
 
@@ -580,6 +608,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (window.lucide) lucide.createIcons();
+            if (!supabaseClient) supabaseClient = initSupabase();
             if (!supabaseClient) {
                 const errEl = document.getElementById('admin-login-error');
                 if (errEl) {
