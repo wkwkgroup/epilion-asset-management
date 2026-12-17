@@ -905,68 +905,45 @@
 
     <!-- Modal 7: Upgrade Pro Lifetime -->
     <div id="modal-upgrade-pro" onclick="if(event.target === this) closeModal('modal-upgrade-pro')" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 dark:border dark:border-amber-500/40 rounded-[28px] max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-500 flex items-center justify-center mx-auto">
-                <i data-lucide="crown" class="w-6 h-6"></i>
-            </div>
-            <div>
-                <h3 class="font-display font-extrabold text-lg text-slate-900 dark:text-white">Upgrade ke Pro Lifetime</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Akun <strong>Free</strong> dibatasi maksimal <strong>2 kantong</strong>. Aktifkan <strong>Pro Lifetime</strong> untuk membuat kantong tanpa batas selamanya.
-                </p>
-            </div>
-            <ul class="text-left text-xs text-slate-600 dark:text-slate-300 space-y-2 bg-slate-50 dark:bg-slate-800/70 p-4 rounded-2xl">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Kantong & kategori tanpa batas</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Sinkronisasi Supabase real-time & aman (RLS)</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0"></i> Sekali bayar untuk selamanya (Lifetime)</li>
-            </ul>
-            <p class="text-[11px] text-slate-400">
-                Hubungi admin untuk aktivasi, lalu admin akan mengubah kolom <code class="font-mono text-amber-500">plan</code> menjadi <code class="font-mono text-amber-500">pro_lifetime</code> di Supabase.
-            </p>
-            <button type="button" onclick="closeModal('modal-upgrade-pro')"
-                    class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 font-display font-bold text-xs cursor-pointer">
-                Mengerti
-            </button>
-        </div>
-    </div>
-
-    <!-- Modal 8: Pop-up Akun & Keluar -->
-    <div id="modal-account-session" onclick="if(event.target === this) closeModal('modal-account-session')" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[26px] max-w-sm w-full p-6 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
-                        <i data-lucide="user-check" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Pengaturan Akun</h3>
-                        <p class="text-[11px] text-slate-400">Detail sesi aktif Anda</p>
-                    </div>
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-amber-500/40 rounded-[28px] max-w-sm w-full p-6 shadow-2xl text-center space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-500 text-[10px] font-extrabold uppercase tracking-wider">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i> Pro Lifetime
                 </div>
-                <button onclick="closeModal('modal-account-session')" class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">
+                <button type="button" onclick="closeModal('modal-upgrade-pro')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl mb-4 space-y-2 text-xs border border-slate-200/70 dark:border-slate-700/70">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-400">Nama Lengkap</span>
-                    <span id="modal-session-name" class="font-bold text-slate-800 dark:text-white truncate">Pengguna</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-400">Email</span>
-                    <span id="modal-session-user" class="font-mono text-slate-600 dark:text-slate-300 truncate">email@domain.com</span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-slate-400">Status Paket</span>
-                    <span id="modal-session-role" class="font-bold text-amber-500">Free Plan</span>
-                </div>
+
+            <div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sekali Bayar Selamanya</p>
+                <h3 class="font-display font-extrabold text-3xl text-slate-900 dark:text-white tracking-tight">Rp99.000</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Buka <strong>kantong tanpa batas</strong> dan semua kategori selamanya.
+                </p>
             </div>
-            <div class="flex gap-2">
-                <button onclick="closeModal('modal-account-session')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs cursor-pointer">
-                    Tutup
+
+            <!-- Area Gambar QRIS DANA -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
+                <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Scan QRIS DANA</p>
+                <div class="bg-white p-2 rounded-xl inline-block shadow-xs">
+                    <!-- GANTI src di bawah dengan URL gambar QRIS DANA Anda (atau file qris-dana.png) -->
+                    <img src="qris-dana.png" alt="QRIS DANA Rp99.000"
+                         onerror="this.src='https://placehold.co/220x220/FFFFFF/0F172A?text=QRIS+DANA+99K'"
+                         class="w-48 h-48 object-contain rounded-lg mx-auto">
+                </div>
+                <p class="text-[10px] text-slate-400">Nominal transfer: <strong class="text-slate-700 dark:text-slate-200">Rp99.000</strong> • a.n. Epilion</p>
+            </div>
+
+            <div class="space-y-2">
+                <button type="button" onclick="openWhatsAppUpgradeConfirmation()"
+                        class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>Saya Sudah Bayar (Konfirmasi WA)</span>
                 </button>
-                <button onclick="closeModal('modal-account-session'); logoutSession();" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar Akun
+                <button type="button" onclick="closeModal('modal-upgrade-pro')"
+                        class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs cursor-pointer">
+                    Tutup
                 </button>
             </div>
         </div>
@@ -1319,26 +1296,29 @@
             openModal('modal-account-session');
         }
 
+        function openWhatsAppUpgradeConfirmation() {
+            // Nomor WhatsApp Admin untuk konfirmasi pembayaran QRIS DANA Rp99.000
+            const ADMIN_WA_NUMBER = '6282113274649';
+            const userEmail = (authSession && authSession.email) ? authSession.email : '-';
+            const userName = (authSession && authSession.fullName) ? authSession.fullName : 'Pengguna';
+            const message = `Halo Admin Epilion, saya sudah transfer *Rp99.000* via QRIS DANA untuk upgrade *Pro Lifetime*.\n\nNama: ${userName}\nEmail Akun: ${userEmail}\n\nMohon bantu aktivasi ya (bukti transfer terlampir).`;
+            const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
         /* =========================================================
-           3. SINKRONISASI SUPABASE (CRUD & RLS)
+           3. OPERASI CRUD SUPABASE (RLS PROTECTED)
         ========================================================== */
         async function fetchFromSupabase(silent = true) {
             if (!authSession || isGuestMode()) return;
             setSyncStatusIndicator('Menyinkronkan...');
             try {
-                const [{ data: profile }, { data: wallets, error: wErr }, { data: history, error: hErr }] = await Promise.all([
-                    supabaseClient.from('profiles').select('full_name, plan').eq('id', authSession.userId).single(),
+                const [{ data: wallets, error: wErr }, { data: history, error: hErr }] = await Promise.all([
                     supabaseClient.from('wallets').select('*').order('created_at', { ascending: true }),
                     supabaseClient.from('equity_history').select('*').order('date', { ascending: true })
                 ]);
-
                 if (wErr) throw wErr;
                 if (hErr) throw hErr;
-
-                if (profile && profile.plan !== authSession.plan) {
-                    saveAuthSession({ ...authSession, plan: profile.plan, fullName: profile.full_name || authSession.fullName });
-                    updateAuthGateVisibility();
-                }
 
                 appState.wallets = (wallets || []).map(w => ({
                     id: w.id,
