@@ -1402,7 +1402,8 @@
                 return true;
             } catch (err) {
                 console.error('Supabase wallet upsert error:', err);
-                showToast('Gagal menyimpan kantong ke Supabase', 'error');
+                const detail = (err && (err.message || err.details || err.hint)) ? (err.message || err.details || err.hint) : 'Error tidak diketahui';
+                showToast('Gagal menyimpan: ' + detail, 'error');
                 return false;
             } finally {
                 setSyncStatusIndicator('Tersinkron');
