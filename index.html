@@ -1046,6 +1046,7 @@
             updateAuthGateVisibility();
             await fetchFromSupabase(true);
             renderAll();
+            showReleaseNotesIfActive();
         }
         function createGuestDemoSeed() {
             const now = Date.now(), day = 86400000;
@@ -1075,6 +1076,7 @@
             appState = loadState();
             updateAuthGateVisibility();
             renderAll();
+            showReleaseNotesIfActive();
             showToast('Masuk sebagai Mode Tamu (Simulasi)');
         }
         function resetGuestDemoData() {
@@ -1087,6 +1089,7 @@
         async function logoutSession() {
             if (!isGuestMode() && supabaseClient) await supabaseClient.auth.signOut().catch(() => {});
             saveAuthSession(null);
+            dismissReleaseModal();
             switchTab('home');
             updateAuthGateVisibility();
             showToast('Anda telah keluar dari sesi');
@@ -1145,7 +1148,6 @@
         function dismissReleaseModal() {
             const modal = document.getElementById('modal-release-notes');
             if (!modal) return;
-            if (modal.dataset.seenKey) localStorage.setItem(modal.dataset.seenKey, '1');
             modal.classList.add('hidden'); modal.classList.remove('flex');
         }
 
@@ -1293,6 +1295,21 @@
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-6px)'; setTimeout(() => toast.remove(), 300); }, 2800);
         }
 
+        function showReleaseNotesIfActive() {
+            if (!authSession) return;
+            const data = globalAppConfig;
+            if (!data || !data.release_active || (!data.release_title && !data.release_notes)) return;
+            const ver = (data.app_version || 'v1.0.0').trim(), title = (data.release_title || 'Pembaruan Terbaru').trim();
+            const modal = document.getElementById('modal-release-notes'), verEl = document.getElementById('release-modal-version'), titleEl = document.getElementById('release-modal-title'), notesEl = document.getElementById('release-modal-notes');
+            if (modal && verEl && titleEl && notesEl) {
+                verEl.textContent = ver; titleEl.textContent = title;
+                const lines = String(data.release_notes || '').split('\n').map(l => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+                notesEl.innerHTML = lines.length > 0 ? lines.map(l => `<li>${l}</li>`).join('') : `<li>${title}</li>`;
+                modal.classList.remove('hidden'); modal.classList.add('flex');
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
         async function loadGlobalAppSettings() {
             if (!supabaseClient) return;
             try {
@@ -1307,19 +1324,7 @@
                 const priceEl = document.getElementById('upgrade-modal-price'), qrisPriceEl = document.getElementById('upgrade-modal-qris-price');
                 if (priceEl) priceEl.textContent = priceText;
                 if (qrisPriceEl) qrisPriceEl.textContent = priceText;
-                if (data.release_active && (data.release_title || data.release_notes)) {
-                    const ver = (data.app_version || 'v1.0.0').trim(), title = (data.release_title || 'Pembaruan Terbaru').trim();
-                    const seenKey = `epilion_release_seen_${ver}_${title}`;
-                    if (!localStorage.getItem(seenKey)) {
-                        const modal = document.getElementById('modal-release-notes'), verEl = document.getElementById('release-modal-version'), titleEl = document.getElementById('release-modal-title'), notesEl = document.getElementById('release-modal-notes');
-                        if (modal && verEl && titleEl && notesEl) {
-                            verEl.textContent = ver; titleEl.textContent = title;
-                            const lines = String(data.release_notes || '').split('\n').map(l => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
-                            notesEl.innerHTML = lines.length > 0 ? lines.map(l => `<li>${l}</li>`).join('') : `<li>${title}</li>`;
-                            modal.dataset.seenKey = seenKey; modal.classList.remove('hidden'); modal.classList.add('flex');
-                        }
-                    }
-                }
+                showReleaseNotesIfActive();
                 if (window.lucide) lucide.createIcons();
             } catch (err) { console.warn('Gagal memuat app_settings:', err); }
         }
