@@ -495,8 +495,14 @@
                     </div>
                     <button type="button" id="btn-open-upgrade" onclick="openModal('modal-upgrade-pro')"
                             class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xs transition cursor-pointer">
-                        Upgrade ke Pro Lifetime (Unlimited Kantong)
+                        Upgrade ke Pro (Unlimited Kantong)
                     </button>
+    <!-- Modal 7: Upgrade Pro -->
+    <div id="modal-upgrade-pro" onclick="if(event.target === this) closeModal('modal-upgrade-pro')" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-amber-500/40 rounded-[28px] max-w-sm w-full p-6 shadow-2xl text-center space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-500 text-[10px] font-extrabold uppercase tracking-wider">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i> Pro
                 </div>
 
                 <!-- Pengaturan Tema Gelap -->
@@ -1248,7 +1254,7 @@
 
             const guest = isGuestMode();
             const pro = isProLifetime();
-            const planLabel = guest ? 'Mode Tamu' : (pro ? 'Pro Lifetime' : 'Free');
+            const planLabel = guest ? 'Mode Tamu' : (pro ? 'Pro' : 'Free');
 
             guestBanner.classList.toggle('hidden', !guest);
             guestResetRow.classList.toggle('hidden', !guest);
@@ -1272,7 +1278,7 @@
             const planDesc = document.getElementById('plan-card-desc');
             const upgradeBtn = document.getElementById('btn-open-upgrade');
             if (pro && !guest) {
-                planTitle.textContent = 'Paket Pro Lifetime';
+                planTitle.textContent = 'Paket Pro';
                 planDesc.textContent = 'Aktif selamanya • Kantong tanpa batas';
                 upgradeBtn.classList.add('hidden');
             } else if (guest) {
@@ -1292,7 +1298,7 @@
             if (!authSession) return;
             document.getElementById('modal-session-name').textContent = authSession.fullName;
             document.getElementById('modal-session-user').textContent = authSession.email;
-            document.getElementById('modal-session-role').textContent = isGuestMode() ? 'Mode Tamu' : (isProLifetime() ? 'Pro Lifetime' : 'Free Plan (Maks 2 Kantong)');
+            document.getElementById('modal-session-role').textContent = isGuestMode() ? 'Mode Tamu' : (isProLifetime() ? 'Pro' : 'Free Plan (Maks 2 Kantong)');
             openModal('modal-account-session');
         }
 
@@ -1301,7 +1307,7 @@
             const ADMIN_WA_NUMBER = '6282113274649';
             const userEmail = (authSession && authSession.email) ? authSession.email : '-';
             const userName = (authSession && authSession.fullName) ? authSession.fullName : 'Pengguna';
-            const message = `Halo Admin Epilion, saya sudah transfer *Rp99.000* via QRIS DANA untuk upgrade *Pro Lifetime*.\n\nNama: ${userName}\nEmail Akun: ${userEmail}\n\nMohon bantu aktivasi ya (bukti transfer terlampir).`;
+            const message = `Halo Admin Epilion, saya sudah transfer *Rp99.000* via QRIS DANA untuk upgrade *Pro*.\n\nNama: ${userName}\nEmail Akun: ${userEmail}\n\nMohon bantu aktivasi ya (bukti transfer terlampir).`;
             const waUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(message)}`;
             window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
@@ -1370,7 +1376,7 @@
 
                 if (error) {
                     if (error.message && error.message.includes('FREE_PLAN_LIMIT')) {
-                        showToast('Akun Free maksimal 2 kantong. Upgrade ke Pro Lifetime!', 'error');
+                        showToast('Akun Free maksimal 2 kantong. Upgrade ke Pro!', 'error');
                         openModal('modal-upgrade-pro');
                         return false;
                     }
@@ -1663,7 +1669,7 @@
 
         function openNewWalletModal() {
             if (appState.wallets.length >= getMaxWalletsAllowed()) {
-                showToast('Akun Free maksimal 2 kantong. Upgrade ke Pro Lifetime!', 'error');
+                showToast('Akun Free maksimal 2 kantong. Upgrade ke Pro!', 'error');
                 openModal('modal-upgrade-pro');
                 return;
             }
