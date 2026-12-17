@@ -295,14 +295,14 @@
                 </header>
 
                 <!-- Baris Status Sapaan -->
-                <div class="rounded-lg bg-slate-900 dark:bg-[#14181F] border border-slate-800 dark:border-slate-700/80 px-3 py-1.5 shadow-xs flex items-center justify-between gap-2 overflow-hidden">
+                <div class="rounded-lg bg-white dark:bg-[#14181F] border border-slate-300/85 dark:border-slate-700/80 px-3 py-1.5 shadow-xs flex items-center justify-between gap-2 overflow-hidden">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                        <p class="text-[11px] font-normal text-slate-200 truncate">
-                            Welcome, <button type="button" onclick="openAccountSessionModal()" class="underline decoration-amber-400 hover:text-amber-300 underline-offset-2 font-semibold text-white uppercase cursor-pointer transition"><span id="welcome-user-name">PENGGUNA</span></button> • Plan: <strong id="welcome-plan-badge" class="font-semibold text-amber-400">Free</strong>.
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"></span>
+                        <p class="text-[11px] font-normal text-slate-600 dark:text-slate-200 truncate">
+                            Welcome, <button type="button" onclick="openAccountSessionModal()" class="underline decoration-amber-500 dark:decoration-amber-400 hover:text-amber-600 dark:hover:text-amber-300 underline-offset-2 font-semibold text-slate-900 dark:text-white uppercase cursor-pointer transition"><span id="welcome-user-name">PENGGUNA</span></button> • Plan: <strong id="welcome-plan-badge" class="font-semibold text-amber-600 dark:text-amber-400">Free</strong>.
                         </p>
                     </div>
-                    <button type="button" onclick="openAccountSessionModal()" class="text-slate-400 hover:text-amber-400 transition cursor-pointer shrink-0 p-0.5">
+                    <button type="button" onclick="openAccountSessionModal()" class="text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 transition cursor-pointer shrink-0 p-0.5">
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
@@ -500,18 +500,18 @@
                 </div>
 
                 <!-- Kartu Status Paket (Free vs Pro) -->
-                <div id="settings-plan-card" class="bg-gradient-to-br from-slate-900 to-indigo-950 border border-amber-500/30 rounded-[24px] p-5 shadow-card text-white space-y-3">
+                <div id="settings-plan-card" class="bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-slate-900 dark:to-indigo-950 border border-amber-300/80 dark:border-amber-500/30 rounded-[24px] p-5 shadow-card text-slate-900 dark:text-white space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                            <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                                 <i data-lucide="crown" class="w-5 h-5"></i>
                             </div>
                             <div>
                                 <h3 class="font-display font-bold text-sm" id="plan-card-title">Paket Free</h3>
-                                <p class="text-[11px] text-slate-300" id="plan-card-desc">Maksimal 2 kantong aktif</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-300" id="plan-card-desc">Maksimal 2 kantong aktif</p>
                             </div>
                         </div>
-                        <span id="plan-card-quota" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-amber-300">0/2 Kantong</span>
+                        <span id="plan-card-quota" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-amber-300">0/2 Kantong</span>
                     </div>
                     <button type="button" id="btn-open-upgrade" onclick="openModal('modal-upgrade-pro')"
                             class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xs transition cursor-pointer">
