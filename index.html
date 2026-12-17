@@ -982,8 +982,10 @@
         /* =========================================================
            1. KONFIGURASI SUPABASE (GANTI DENGAN KREDENSIAL ANDA)
         ========================================================== */
+        // Salin Project URL dari Project Settings -> Data API (atau tombol Connect)
         const SUPABASE_URL = 'https://njsrsqbwgbzchesukuny.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_wKuXixjbys-L0BKseTeBUA_ZKwDYKmK';
+        // Gunakan Legacy anon public key (diawali eyJ...) dari tab Legacy API keys jika sb_publishable ditolak
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc3JzcWJ3Z2J6Y2hlc3VrdW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTIzMjYsImV4cCI6MjExMjkyODMyNn0.cL8UKClLwpgYHc7ZOrbTM9t7POJaXEXQmDH6e8xmOcs';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const FREE_PLAN_MAX_WALLETS = 2;
