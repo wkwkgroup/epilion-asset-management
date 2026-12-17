@@ -82,12 +82,12 @@
                     <i data-lucide="crown" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-display font-extrabold text-xl text-white">Manajemen User Epilion</h1>
+                    <h1 class="font-display font-extrabold text-xl text-white">Manajemen Epilion</h1>
                     <p id="admin-current-email" class="text-xs text-slate-400">Memuat...</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="loadUsers()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition cursor-pointer">
+                <button onclick="loadUsers(); loadAppConfig();" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition cursor-pointer">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang
                 </button>
                 <a href="index.html" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
@@ -99,72 +99,193 @@
             </div>
         </header>
 
-        <!-- Kartu Statistik -->
-        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-slate-400">Total User Aktif</p>
-                    <h2 id="stat-total-users" class="font-display font-extrabold text-3xl text-white mt-1">0</h2>
-                </div>
-                <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
-                    <i data-lucide="users" class="w-5 h-5"></i>
-                </div>
-            </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-slate-400">User Free</p>
-                    <h2 id="stat-free-users" class="font-display font-extrabold text-3xl text-slate-200 mt-1">0</h2>
-                </div>
-                <div class="w-11 h-11 rounded-xl bg-slate-700/60 text-slate-300 flex items-center justify-center">
-                    <i data-lucide="user" class="w-5 h-5"></i>
-                </div>
-            </div>
-            <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-amber-300/80">User Pro</p>
-                    <h2 id="stat-pro-users" class="font-display font-extrabold text-3xl text-amber-400 mt-1">0</h2>
-                </div>
-                <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                    <i data-lucide="crown" class="w-5 h-5"></i>
-                </div>
-            </div>
-        </section>
+        <!-- Navigasi Tab Admin -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+            <button type="button" id="admin-tab-btn-users" onclick="switchAdminTab('users')"
+                    class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i> Manajemen User
+            </button>
+            <button type="button" id="admin-tab-btn-settings" onclick="switchAdminTab('settings')"
+                    class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Pengaturan Aplikasi
+            </button>
+        </div>
 
-        <!-- Pencarian & Filter -->
-        <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div class="relative flex-1 max-w-md">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="search-input" oninput="renderUsersTable()" placeholder="Cari nama atau email user..."
-                       class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-500">
-            </div>
-            <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 self-start sm:self-auto">
-                <button onclick="setPlanFilter('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer">Semua</button>
-                <button onclick="setPlanFilter('free')" data-filter="free" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Free</button>
-                <button onclick="setPlanFilter('pro_lifetime')" data-filter="pro_lifetime" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 cursor-pointer">Pro</button>
-            </div>
-        </section>
+        <!-- TAB 1: MANAJEMEN USER -->
+        <div id="admin-tab-users" class="space-y-6">
+            <!-- Kartu Statistik -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">Total User Aktif</p>
+                        <h2 id="stat-total-users" class="font-display font-extrabold text-3xl text-white mt-1">0</h2>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">User Free</p>
+                        <h2 id="stat-free-users" class="font-display font-extrabold text-3xl text-slate-200 mt-1">0</h2>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-slate-700/60 text-slate-300 flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-amber-300/80">User Pro</p>
+                        <h2 id="stat-pro-users" class="font-display font-extrabold text-3xl text-amber-400 mt-1">0</h2>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="crown" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </section>
 
-        <!-- Tabel Daftar User -->
-        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            <th class="px-4 py-3.5">User</th>
-                            <th class="px-4 py-3.5">Kantong</th>
-                            <th class="px-4 py-3.5">Terdaftar</th>
-                            <th class="px-4 py-3.5">Status Paket</th>
-                            <th class="px-4 py-3.5 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="users-table-body" class="divide-y divide-slate-800/70 text-xs">
-                        <tr>
-                            <td colspan="5" class="px-4 py-10 text-center text-slate-400">Memuat data user...</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Pencarian & Filter -->
+            <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="renderUsersTable()" placeholder="Cari nama atau email user..."
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800 self-start sm:self-auto">
+                    <button onclick="setPlanFilter('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer">Semua</button>
+                    <button onclick="setPlanFilter('free')" data-filter="free" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Free</button>
+                    <button onclick="setPlanFilter('pro_lifetime')" data-filter="pro_lifetime" class="filter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-amber-400 cursor-pointer">Pro</button>
+                </div>
+            </section>
+
+            <!-- Tabel Daftar User -->
+            <section class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="px-4 py-3.5">User</th>
+                                <th class="px-4 py-3.5">Kantong</th>
+                                <th class="px-4 py-3.5">Terdaftar</th>
+                                <th class="px-4 py-3.5">Status Paket</th>
+                                <th class="px-4 py-3.5 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body" class="divide-y divide-slate-800/70 text-xs">
+                            <tr>
+                                <td colspan="5" class="px-4 py-10 text-center text-slate-400">Memuat data user...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 2: PENGATURAN APLIKASI -->
+        <div id="admin-tab-settings" class="hidden space-y-5">
+            <form onsubmit="saveAppConfig(event)" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="font-display font-bold text-base text-white">Konfigurasi Global Aplikasi</h2>
+                        <p class="text-xs text-slate-400">Perubahan ini disimpan ke tabel <code class="text-amber-400">app_settings</code> di Supabase</p>
+                    </div>
+                    <span id="cfg-status-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">Aktif</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Batas Kantong Free</label>
+                        <input type="number" id="cfg-max-wallets" min="1" max="50" value="2"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Harga Upgrade Pro (Rp)</label>
+                        <input type="number" id="cfg-pro-price" min="0" step="1000" value="99000"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">No. WhatsApp Admin</label>
+                        <input type="text" id="cfg-wa-number" placeholder="6282113274649" value="6282113274649"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Banner Pengumuman Global (Opsional)</label>
+                    <input type="text" id="cfg-announcement" placeholder="Contoh: Promo Upgrade Pro Rp99.000 berlaku minggu ini!"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                </div>
+
+                <!-- Pengumuman Update / Versi Terbaru (Changelog) -->
+                <div class="pt-4 border-t border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-white">Pengumuman Update / Versi Terbaru</h3>
+                            <p class="text-[11px] text-slate-400">Tampilkan catatan rilis (changelog) kepada seluruh user di aplikasi utama</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="cfg-release-active" class="w-4 h-4 accent-emerald-500 rounded">
+                            <span class="text-xs font-semibold text-emerald-400">Tampilkan Pop-up/Info Update</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Versi Terbaru</label>
+                            <input type="text" id="cfg-app-version" placeholder="v1.2.0" value="v1.0.0"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Judul Update</label>
+                            <input type="text" id="cfg-release-title" placeholder="Contoh: Pembaruan Grafik Interaktif & Keamanan"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Rincian Update / Changelog (1 baris per poin)</label>
+                        <textarea id="cfg-release-notes" rows="4" placeholder="- Grafik Total Equity kini bisa diklik & diseret sesuai tanggal&#10;- Mode sembunyi saldo menyembunyikan angka sumbu Y&#10;- Perbaikan tampilan halaman login agar lebih ringkas"
+                                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input type="checkbox" id="cfg-maintenance" class="w-4 h-4 accent-amber-500 rounded">
+                        <span class="text-xs font-semibold text-slate-200">Aktifkan Mode Maintenance (Tutup akses sementara)</span>
+                    </label>
+
+                    <button type="submit" id="btn-save-cfg"
+                            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xs transition cursor-pointer">
+                        Simpan Pengaturan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus User -->
+    <div id="modal-delete-user" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-[24px] max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/15 text-red-400 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
             </div>
-        </section>
+            <div>
+                <h3 class="font-display font-bold text-base text-white">Hapus User Permanen?</h3>
+                <p id="delete-user-label" class="text-xs text-slate-400 mt-1">Semua data kantong user ini akan ikut terhapus.</p>
+            </div>
+            <input type="hidden" id="delete-user-id">
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeDeleteUserModal()"
+                        class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmDeleteUser()"
+                        class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Toast Container -->
@@ -173,18 +294,24 @@
     <script>
         const SUPABASE_URL = 'https://njsrsqbwgbzchesukuny.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc3JzcWJ3Z2J6Y2hlc3VrdW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTIzMjYsImV4cCI6MjExMjkyODMyNn0.cL8UKClLwpgYHc7ZOrbTM9t7POJaXEXQmDH6e8xmOcs';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
 
         let allUsers = [];
         let activeFilter = 'all';
 
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const el = document.createElement('div');
             el.className = `${type === 'error' ? 'bg-red-600' : 'bg-emerald-600'} text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl mb-2 transition-all duration-300`;
             el.textContent = msg;
             container.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 2800);
         }
 
         function formatDate(iso) {
@@ -193,8 +320,25 @@
             return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
         }
 
+        function switchAdminTab(tab) {
+            const isUsers = tab === 'users';
+            document.getElementById('admin-tab-users').classList.toggle('hidden', !isUsers);
+            document.getElementById('admin-tab-settings').classList.toggle('hidden', isUsers);
+            document.getElementById('admin-tab-btn-users').className = isUsers
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5'
+                : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5';
+            document.getElementById('admin-tab-btn-settings').className = !isUsers
+                ? 'px-4 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5'
+                : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5';
+            if (window.lucide) lucide.createIcons();
+        }
+
         async function handleAdminLogin(e) {
             e.preventDefault();
+            if (!supabaseClient) {
+                showToast('Supabase SDK belum termuat.', 'error');
+                return;
+            }
             const email = document.getElementById('admin-email').value.trim();
             const password = document.getElementById('admin-password').value;
             const errEl = document.getElementById('admin-login-error');
@@ -217,7 +361,9 @@
         }
 
         async function handleAdminLogout() {
-            await supabaseClient.auth.signOut();
+            if (supabaseClient) {
+                await supabaseClient.auth.signOut().catch(() => {});
+            }
             document.getElementById('admin-dashboard').classList.add('hidden');
             document.getElementById('admin-login-screen').classList.remove('hidden');
             allUsers = [];
@@ -228,10 +374,11 @@
             document.getElementById('admin-login-screen').classList.add('hidden');
             document.getElementById('admin-dashboard').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
-            await loadUsers();
+            await Promise.all([loadUsers(), loadAppConfig()]);
         }
 
         async function loadUsers() {
+            if (!supabaseClient) return;
             const tbody = document.getElementById('users-table-body');
             tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Memuat data user dari Supabase...</td></tr>';
 
@@ -290,12 +437,14 @@
             tbody.innerHTML = filtered.map(u => {
                 const isPro = u.plan === 'pro_lifetime';
                 const nextPlan = isPro ? 'free' : 'pro_lifetime';
+                const safeEmail = (u.email || '').replace(/'/g, '');
                 const badge = isPro
                     ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold text-[10px]">★ Pro</span>'
                     : '<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-bold text-[10px]">Free</span>';
                 const actionBtn = isPro
-                    ? `<button onclick="toggleUserPlan('${u.user_id}', '${nextPlan}', '${(u.email || '').replace(/'/g, '')}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700 hover:border-red-500/30 font-semibold text-[11px] transition cursor-pointer">Turunkan ke Free</button>`
-                    : `<button onclick="toggleUserPlan('${u.user_id}', '${nextPlan}', '${(u.email || '').replace(/'/g, '')}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition cursor-pointer">Upgrade ke Pro</button>`;
+                    ? `<button onclick="toggleUserPlan('${u.user_id}', '${nextPlan}', '${safeEmail}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 border border-slate-700 hover:border-red-500/30 font-semibold text-[11px] transition cursor-pointer">Turunkan ke Free</button>`
+                    : `<button onclick="toggleUserPlan('${u.user_id}', '${nextPlan}', '${safeEmail}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition cursor-pointer">Upgrade ke Pro</button>`;
+                const deleteBtn = `<button onclick="openDeleteUserModal('${u.user_id}', '${safeEmail}')" title="Hapus User" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
 
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
@@ -306,13 +455,21 @@
                         <td class="px-4 py-3.5 font-semibold text-slate-200">${u.wallet_count ?? 0} Kantong</td>
                         <td class="px-4 py-3.5 text-slate-400">${formatDate(u.created_at)}</td>
                         <td class="px-4 py-3.5">${badge}</td>
-                        <td class="px-4 py-3.5 text-right">${actionBtn}</td>
+                        <td class="px-4 py-3.5 text-right">
+                            <div class="inline-flex items-center gap-1.5 justify-end">
+                                ${actionBtn}
+                                ${deleteBtn}
+                            </div>
+                        </td>
                     </tr>
                 `;
             }).join('');
+
+            if (window.lucide) lucide.createIcons();
         }
 
         async function toggleUserPlan(userId, newPlan, email) {
+            if (!supabaseClient) return;
             try {
                 const { error } = await supabaseClient.rpc('admin_set_user_plan', {
                     target_user_id: userId,
@@ -332,8 +489,105 @@
             }
         }
 
+        function openDeleteUserModal(userId, email) {
+            document.getElementById('delete-user-id').value = userId;
+            document.getElementById('delete-user-label').textContent = `Hapus permanen akun ${email} beserta seluruh kantongnya?`;
+            const m = document.getElementById('modal-delete-user');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeDeleteUserModal() {
+            const m = document.getElementById('modal-delete-user');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        async function confirmDeleteUser() {
+            if (!supabaseClient) return;
+            const userId = document.getElementById('delete-user-id').value;
+            try {
+                const { error } = await supabaseClient.rpc('admin_delete_user', { target_user_id: userId });
+                if (error) throw error;
+                allUsers = allUsers.filter(u => u.user_id !== userId);
+                updateStats();
+                renderUsersTable();
+                closeDeleteUserModal();
+                showToast('User berhasil dihapus');
+            } catch (err) {
+                showToast('Gagal menghapus user: ' + err.message, 'error');
+            }
+        }
+
+        async function loadAppConfig() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient.from('app_settings').select('*').eq('id', 1).single();
+                if (!error && data) {
+                    document.getElementById('cfg-max-wallets').value = data.free_max_wallets ?? 2;
+                    document.getElementById('cfg-pro-price').value = data.pro_price ?? 99000;
+                    document.getElementById('cfg-wa-number').value = data.admin_wa_number || '6282113274649';
+                    document.getElementById('cfg-announcement').value = data.announcement || '';
+                    document.getElementById('cfg-app-version').value = data.app_version || 'v1.0.0';
+                    document.getElementById('cfg-release-title').value = data.release_title || '';
+                    document.getElementById('cfg-release-notes').value = data.release_notes || '';
+                    document.getElementById('cfg-release-active').checked = Boolean(data.release_active);
+                    document.getElementById('cfg-maintenance').checked = Boolean(data.maintenance_mode);
+                    const badge = document.getElementById('cfg-status-badge');
+                    if (badge) {
+                        badge.textContent = data.maintenance_mode ? 'Maintenance' : 'Aktif';
+                        badge.className = data.maintenance_mode
+                            ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400'
+                            : 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400';
+                    }
+                }
+            } catch (err) {
+                console.warn('Tabel app_settings belum tersedia:', err);
+            }
+        }
+
+        async function saveAppConfig(e) {
+            e.preventDefault();
+            if (!supabaseClient) return;
+            const btn = document.getElementById('btn-save-cfg');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+            try {
+                const payload = {
+                    id: 1,
+                    free_max_wallets: parseInt(document.getElementById('cfg-max-wallets').value, 10) || 2,
+                    pro_price: parseInt(document.getElementById('cfg-pro-price').value, 10) || 99000,
+                    admin_wa_number: document.getElementById('cfg-wa-number').value.trim(),
+                    announcement: document.getElementById('cfg-announcement').value.trim(),
+                    app_version: document.getElementById('cfg-app-version').value.trim() || 'v1.0.0',
+                    release_title: document.getElementById('cfg-release-title').value.trim(),
+                    release_notes: document.getElementById('cfg-release-notes').value.trim(),
+                    release_active: document.getElementById('cfg-release-active').checked,
+                    maintenance_mode: document.getElementById('cfg-maintenance').checked,
+                    updated_at: new Date().toISOString()
+                };
+                const { error } = await supabaseClient.from('app_settings').upsert(payload, { onConflict: 'id' });
+                if (error) throw error;
+                showToast('Pengaturan aplikasi berhasil disimpan!');
+                await loadAppConfig();
+            } catch (err) {
+                showToast('Gagal menyimpan: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Simpan Pengaturan';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             if (window.lucide) lucide.createIcons();
+            if (!supabaseClient) {
+                const errEl = document.getElementById('admin-login-error');
+                if (errEl) {
+                    errEl.textContent = 'Supabase SDK gagal dimuat. Pastikan koneksi internet aktif lalu muat ulang halaman.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
             const { data } = await supabaseClient.auth.getSession();
             if (data && data.session && data.session.user) {
                 await enterAdminDashboard(data.session.user);
