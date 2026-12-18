@@ -1277,7 +1277,7 @@
                 const { data, error } = await supabaseClient.auth.updateUser({ password: pass });
                 if (error) throw error;
 
-                document.getElementById('set-new-password-form')?.reset();
+                isPasswordRecoveryFlow = false;
                 closeModal('modal-set-new-password');
                 showToast('Password berhasil diperbarui!');
                 if (data && data.user) {
@@ -1429,7 +1429,7 @@
         function updateAuthGateVisibility() {
             const gateEl = document.getElementById('auth-gate-screen');
             const appEl = document.getElementById('app-shell');
-            if (!authSession) { gateEl.classList.remove('hidden'); appEl.classList.add('hidden'); toggleForgotPasswordLink(); if (window.lucide) lucide.createIcons(); return; }
+            if (!authSession) { gateEl.classList.remove('hidden'); appEl.classList.add('hidden'); if (window.lucide) lucide.createIcons(); return; }
             gateEl.classList.add('hidden'); appEl.classList.remove('hidden');
             const guest = isGuestMode(), pro = isProLifetime(), planLabel = guest ? 'Mode Tamu' : (pro ? 'Pro' : 'Free');
             document.getElementById('guest-mode-banner').classList.toggle('hidden', !guest);
@@ -2144,30 +2144,40 @@
         /* =========================================================
            8. INISIALISASI APLIKASI & LISTENER PASSWORD RECOVERY
         ========================================================== */
+        // Tangkap hash recovery SEBELUM Supabase SDK memproses & membersihkan URL
+        const INITIAL_URL_HASH = window.location.hash || '';
+        const INITIAL_URL_SEARCH = window.location.search || '';
+        let isPasswordRecoveryFlow = INITIAL_URL_HASH.includes('type=recovery') || INITIAL_URL_SEARCH.includes('type=recovery');
+
+        if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN')) {
+            supabaseClient.auth.onAuthStateChange((event, session) => {
+                if (event === 'PASSWORD_RECOVERY' && session && session.user) {
+                    isPasswordRecoveryFlow = true;
+                    openModal('modal-set-new-password');
+                    if (window.lucide) lucide.createIcons();
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             updateAuthGateVisibility();
             renderAll();
+
+            if (isPasswordRecoveryFlow) {
+                openModal('modal-set-new-password');
+                if (window.lucide) lucide.createIcons();
+            }
+
             await loadGlobalAppSettings();
 
-            if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN')) {
-                const isRecoveryUrl = window.location.hash.includes('type=recovery');
-
-                supabaseClient.auth.onAuthStateChange((event, session) => {
-                    if (event === 'PASSWORD_RECOVERY' && session && session.user) {
+            if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN') && !isGuestMode()) {
+                const { data } = await supabaseClient.auth.getSession();
+                if (data && data.session && data.session.user) {
+                    if (isPasswordRecoveryFlow) {
                         openModal('modal-set-new-password');
                         if (window.lucide) lucide.createIcons();
-                    }
-                });
-
-                if (!isGuestMode()) {
-                    const { data } = await supabaseClient.auth.getSession();
-                    if (data && data.session && data.session.user) {
-                        if (isRecoveryUrl) {
-                            openModal('modal-set-new-password');
-                            if (window.lucide) lucide.createIcons();
-                        } else {
-                            await bootstrapSupabaseSession(data.session.user);
-                        }
+                    } else {
+                        await bootstrapSupabaseSession(data.session.user);
                     }
                 }
             }
