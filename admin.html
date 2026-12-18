@@ -198,6 +198,33 @@
                            class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-amber-500">
                 </div>
 
+                <!-- Informasi About, Kontak & QRIS -->
+                <div class="pt-4 border-t border-slate-800 space-y-3">
+                    <h3 class="font-semibold text-xs text-white">About, Kontak & Pembayaran QRIS</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Email Dukungan</label>
+                            <input type="email" id="cfg-support-email" placeholder="support@epilion.app" value="support@epilion.app"
+                                   class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">URL Gambar QRIS DANA</label>
+                            <input type="text" id="cfg-qris-url" placeholder="qris-dana.png atau https://..." value="qris-dana.png"
+                                   class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Judul Tentang (About)</label>
+                        <input type="text" id="cfg-about-title" placeholder="Epilion" value="Epilion"
+                               class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Deskripsi Tentang (About)</label>
+                        <textarea id="cfg-about-desc" rows="3" placeholder="Penjelasan singkat tentang aplikasi..."
+                                  class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+                </div>
+
                 <!-- Pengumuman Update / Versi Terbaru -->
                 <div class="pt-4 border-t border-slate-800 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -229,10 +256,20 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
-                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                        <input type="checkbox" id="cfg-maintenance" class="w-4 h-4 accent-amber-500 rounded">
-                        <span class="text-xs text-slate-300">Mode Maintenance</span>
-                    </label>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="cfg-allow-guest" checked class="w-4 h-4 accent-emerald-500 rounded">
+                            <span class="text-xs text-slate-300">Mode Tamu</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="cfg-allow-register" checked class="w-4 h-4 accent-emerald-500 rounded">
+                            <span class="text-xs text-slate-300">Daftar Akun Baru</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="cfg-maintenance" class="w-4 h-4 accent-amber-500 rounded">
+                            <span class="text-xs text-slate-300">Mode Maintenance</span>
+                        </label>
+                    </div>
 
                     <button type="submit" id="btn-save-cfg"
                             class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
@@ -513,6 +550,12 @@
                     document.getElementById('cfg-pro-price').value = data.pro_price ?? 99000;
                     document.getElementById('cfg-wa-number').value = data.admin_wa_number || '6282113274649';
                     document.getElementById('cfg-announcement').value = data.announcement || '';
+                    document.getElementById('cfg-support-email').value = data.support_email || 'support@epilion.app';
+                    document.getElementById('cfg-qris-url').value = data.qris_image_url || 'qris-dana.png';
+                    document.getElementById('cfg-about-title').value = data.about_title || 'Epilion';
+                    document.getElementById('cfg-about-desc').value = data.about_description || '';
+                    document.getElementById('cfg-allow-guest').checked = data.allow_guest_mode !== false;
+                    document.getElementById('cfg-allow-register').checked = data.allow_registration !== false;
                     document.getElementById('cfg-app-version').value = data.app_version || 'v1.0.0';
                     document.getElementById('cfg-release-title').value = data.release_title || '';
                     document.getElementById('cfg-release-notes').value = data.release_notes || '';
@@ -544,6 +587,12 @@
                     pro_price: parseInt(document.getElementById('cfg-pro-price').value, 10) || 99000,
                     admin_wa_number: document.getElementById('cfg-wa-number').value.trim(),
                     announcement: document.getElementById('cfg-announcement').value.trim(),
+                    support_email: document.getElementById('cfg-support-email').value.trim() || 'support@epilion.app',
+                    qris_image_url: document.getElementById('cfg-qris-url').value.trim() || 'qris-dana.png',
+                    about_title: document.getElementById('cfg-about-title').value.trim() || 'Epilion',
+                    about_description: document.getElementById('cfg-about-desc').value.trim(),
+                    allow_guest_mode: document.getElementById('cfg-allow-guest').checked,
+                    allow_registration: document.getElementById('cfg-allow-register').checked,
                     app_version: document.getElementById('cfg-app-version').value.trim() || 'v1.0.0',
                     release_title: document.getElementById('cfg-release-title').value.trim(),
                     release_notes: document.getElementById('cfg-release-notes').value.trim(),
