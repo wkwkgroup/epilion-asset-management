@@ -2150,6 +2150,8 @@
             await loadGlobalAppSettings();
 
             if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN')) {
+                const isRecoveryUrl = window.location.hash.includes('type=recovery');
+
                 supabaseClient.auth.onAuthStateChange((event, session) => {
                     if (event === 'PASSWORD_RECOVERY' && session && session.user) {
                         openModal('modal-set-new-password');
@@ -2160,7 +2162,12 @@
                 if (!isGuestMode()) {
                     const { data } = await supabaseClient.auth.getSession();
                     if (data && data.session && data.session.user) {
-                        await bootstrapSupabaseSession(data.session.user);
+                        if (isRecoveryUrl) {
+                            openModal('modal-set-new-password');
+                            if (window.lucide) lucide.createIcons();
+                        } else {
+                            await bootstrapSupabaseSession(data.session.user);
+                        }
                     }
                 }
             }
