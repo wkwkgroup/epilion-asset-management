@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
     <title>Epilion Asset Management - Kantong & Aset</title>
 
     <!-- PROTEKSI PRIVASI -->
@@ -12,7 +13,7 @@
 
     <!-- FAVICON & TEMA -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F172A'/%3E%3Cstop offset='100%25' stop-color='%231E293B'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23bg)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23F59E0B' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpath d='M14 44 L26 32 L34 38 L50 20' fill='none' stroke='url(%23gold)' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='39,20 50,20 50,31' fill='none' stroke='%2310B981' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='32' r='3' fill='%23F59E0B'/%3E%3C/svg%3E">
-    <meta name="theme-color" content="#0B0F19">
+    <meta id="meta-theme-color" name="theme-color" content="#0B0F19">
 
     <!-- CDN: TAILWIND, FONTS, LUCIDE & SUPABASE -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -54,6 +55,16 @@
     <style>
         :root {
             --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+            color-scheme: light;
+        }
+        html.dark {
+            color-scheme: dark;
+        }
+        html {
+            background-color: #E2E8F0;
+        }
+        html.dark {
+            background-color: #030712;
         }
         body {
             background: linear-gradient(145deg, #E2E8F0 0%, #CBD5E1 100%);
@@ -1213,6 +1224,41 @@
             const parts = String(fullName || 'U').trim().split(/\s+/);
             return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[1][0]).toUpperCase();
         }
+
+        // FIX: Fungsi switchAuthMode yang sebelumnya hilang menyebabkan registrasi tidak bisa digunakan
+        function switchAuthMode(mode) {
+            authMode = mode === 'register' ? 'register' : 'login';
+            const isRegister = authMode === 'register';
+
+            const loginTab = document.getElementById('auth-tab-login');
+            const registerTab = document.getElementById('auth-tab-register');
+            const nameWrapper = document.getElementById('register-name-wrapper');
+            const nameInput = document.getElementById('auth-fullname-input');
+            const passInput = document.getElementById('login-password-input');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const errorEl = document.getElementById('login-error-msg');
+
+            const activeTabClass = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs transition cursor-pointer';
+            const inactiveTabClass = 'py-2 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+
+            if (loginTab) loginTab.className = isRegister ? inactiveTabClass : activeTabClass;
+            if (registerTab) registerTab.className = isRegister ? activeTabClass : inactiveTabClass;
+
+            if (nameWrapper) nameWrapper.classList.toggle('hidden', !isRegister);
+            if (nameInput) nameInput.required = isRegister;
+            if (passInput) passInput.setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
+            if (errorEl) errorEl.classList.add('hidden');
+
+            if (submitBtn) {
+                submitBtn.innerHTML = isRegister
+                    ? '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Daftar Akun Baru</span>'
+                    : '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Akun</span>';
+            }
+
+            toggleForgotPasswordLink();
+            if (window.lucide) lucide.createIcons();
+        }
+
         function toggleForgotPasswordLink() {
             const wrap = document.getElementById('forgot-password-link-wrapper');
             if (wrap) wrap.classList.toggle('hidden', authMode !== 'login');
@@ -1225,6 +1271,80 @@
             if (errorEl) errorEl.classList.add('hidden');
             openModal('modal-forgot-password');
             if (window.lucide) lucide.createIcons();
+        }
+        async function handleForgotPasswordSubmit(e) {
+            e.preventDefault();
+            const email = (document.getElementById('reset-email-input')?.value || '').trim();
+            const errorEl = document.getElementById('reset-error-msg');
+            const submitBtn = document.getElementById('reset-submit-btn');
+            if (errorEl) errorEl.classList.add('hidden');
+            if (!supabaseClient) {
+                if (errorEl) {
+                    errorEl.textContent = 'Supabase SDK gagal dimuat. Pastikan koneksi internet aktif.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Mengirim...'; }
+            try {
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + window.location.pathname
+                });
+                if (error) throw error;
+                closeModal('modal-forgot-password');
+                showToast('Tautan reset password telah dikirim ke email Anda!');
+            } catch (err) {
+                if (errorEl) {
+                    errorEl.textContent = err.message || 'Gagal mengirim tautan reset password.';
+                    errorEl.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Kirim Link Reset'; }
+            }
+        }
+        async function handleUpdatePasswordSubmit(e) {
+            e.preventDefault();
+            const newPassword = document.getElementById('new-password-input')?.value || '';
+            const confirmPassword = document.getElementById('confirm-password-input')?.value || '';
+            const errorEl = document.getElementById('new-pass-error-msg');
+            const submitBtn = document.getElementById('new-pass-submit-btn');
+            if (errorEl) errorEl.classList.add('hidden');
+            if (newPassword.length < 6) {
+                if (errorEl) {
+                    errorEl.textContent = 'Password minimal 6 karakter.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                if (errorEl) {
+                    errorEl.textContent = 'Konfirmasi password tidak cocok.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (!supabaseClient) {
+                if (errorEl) {
+                    errorEl.textContent = 'Supabase SDK gagal dimuat.';
+                    errorEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Menyimpan...'; }
+            try {
+                const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+                if (error) throw error;
+                isPasswordRecoveryFlow = false;
+                closeModal('modal-set-new-password');
+                showToast('Password berhasil diperbarui!');
+            } catch (err) {
+                if (errorEl) {
+                    errorEl.textContent = err.message || 'Gagal memperbarui password.';
+                    errorEl.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Simpan Password Baru'; }
+            }
         }
         function openChangePasswordFromSettings() {
             if (isGuestMode()) { showToast('Fitur ubah password tidak tersedia di Mode Tamu', 'error'); return; }
@@ -1551,9 +1671,13 @@
         /* =========================================================
            5. TEMA, NAVIGASI, MODAL & TOAST
         ========================================================== */
+        // FIX: Sinkronkan color-scheme & meta theme-color agar Android tidak salah merender mode gelap/terang
         function applyTheme() {
-            const isDark = appState.darkMode;
+            const isDark = Boolean(appState.darkMode);
             document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            const metaTheme = document.getElementById('meta-theme-color');
+            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0B0F19' : '#E2E8F0');
             const iconName = isDark ? 'sun' : 'moon';
             ['theme-icon', 'gate-theme-icon'].forEach(id => { const el = document.getElementById(id); if (el) el.setAttribute('data-lucide', iconName); });
             const toggleBtn = document.getElementById('settings-dark-toggle');
