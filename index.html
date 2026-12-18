@@ -492,6 +492,84 @@
                     </div>
                 </div>
 
+                <div id="settings-plan-card" class="bg-gradient-to-br from-amber-50 via-white to-orange-50 dark:from-slate-900 dark:to-indigo-950 border border-amber-300/80 dark:border-amber-500/30 rounded-[24px] p-5 shadow-card text-slate-900 dark:text-white space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="crown" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-sm" id="plan-card-title">Paket Free</h3>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-300" id="plan-card-desc">Maksimal 2 kantong aktif</p>
+                            </div>
+                        </div>
+                        <span id="plan-card-quota" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-white/10 text-amber-700 dark:text-amber-300">0/2 Kantong</span>
+                    </div>
+                    <button type="button" id="btn-open-upgrade" onclick="openModal('modal-upgrade-pro')"
+                            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xs transition cursor-pointer">
+                        Upgrade ke Pro (Unlimited Kantong)
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 rounded-[24px] p-5 shadow-card flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-brand-primary dark:text-amber-400 flex items-center justify-center">
+                            <i data-lucide="moon-star" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-slate-800 dark:text-white">Mode Gelap (Dark Mode)</h3>
+                            <p class="text-xs text-slate-400">Ubah tema tampilan terang atau gelap</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleDarkMode()" id="settings-dark-toggle"
+                            class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-white font-semibold text-xs hover:bg-slate-200 dark:hover:bg-slate-600 transition cursor-pointer">
+                        Aktifkan Gelap
+                    </button>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 rounded-[24px] p-5 shadow-card flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="line-chart" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-slate-800 dark:text-white">Rekam Grafik Otomatis</h3>
+                            <p class="text-xs text-slate-400">Simpan titik grafik setiap kali saldo kantong berubah</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleAutoRecordEquity()" id="settings-autorecord-toggle"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-semibold text-xs transition cursor-pointer shrink-0">
+                        Aktif
+                    </button>
+                </div>
+
+                <div id="settings-cloud-card" class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 rounded-[24px] p-5 shadow-card space-y-3.5">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="font-display font-bold text-sm text-slate-800 dark:text-white">Data Anda, Sepenuhnya Milik Anda</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">Setiap akun tersimpan terpisah dan hanya bisa diakses oleh pemiliknya.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/60 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">🔒 Ruang Data Privat</span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-semibold text-amber-700 dark:text-amber-300">✓ 1 Akun 1 Akses</span>
+                    </div>
+
+                    <div id="settings-sync-actions" class="space-y-3 pt-1">
+                        <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium">Terakhir Sinkronisasi</span>
+                            <span id="settings-last-sync" class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 font-semibold text-emerald-700 dark:text-emerald-400">Belum pernah</span>
+                        </div>
+                        <button onclick="fetchFromSupabase(false)" class="w-full bg-brand-primary hover:bg-indigo-600 text-white font-semibold text-xs py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Tarik Data Terbaru
+                        </button>
+                    </div>
+                </div>
+
                 <!-- KARTU BANTUAN & INFORMASI (ABOUT & KONTAK) -->
                 <div class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 rounded-[24px] overflow-hidden shadow-card">
                     <div class="px-5 pt-4 pb-2">
