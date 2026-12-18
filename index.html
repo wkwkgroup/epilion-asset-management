@@ -182,6 +182,12 @@
                                 <i id="login-pass-eye" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
+                        <div id="forgot-password-link-wrapper" class="flex justify-end mt-1.5">
+                            <button type="button" onclick="openForgotPasswordModal()"
+                                    class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline transition cursor-pointer">
+                                Lupa Password?
+                            </button>
+                        </div>
                     </div>
 
                     <p id="login-error-msg" class="hidden text-[11px] font-semibold text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
@@ -992,6 +998,101 @@
         </div>
     </div>
 
+    <!-- MODAL 11: Lupa Password (Kirim Link Reset) -->
+    <div id="modal-forgot-password" onclick="if(event.target === this) closeModal('modal-forgot-password')" class="fixed inset-0 bg-slate-900/55 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-base text-slate-900 dark:text-white">Lupa Password</h3>
+                        <p class="text-[11px] text-slate-400">Kirim tautan pemulihan ke email akun</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-forgot-password')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Masukkan email yang terdaftar. Jika akun tersedia, kami akan mengirimkan tautan reset password (cek juga folder Spam/Promosi).
+            </p>
+
+            <form id="forgot-password-form" onsubmit="handleForgotPasswordSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Akun</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="reset-email-input" required autocomplete="email" placeholder="nama@email.com"
+                               class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-950/80 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <p id="reset-error-msg" class="hidden text-[11px] font-semibold text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-forgot-password')"
+                            class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" id="reset-submit-btn"
+                            class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-display font-bold text-xs shadow-md transition cursor-pointer">
+                        Kirim Link Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 12: Set Password Baru (Setelah Klik Link Recovery) -->
+    <div id="modal-set-new-password" class="fixed inset-0 bg-slate-900/65 dark:bg-slate-950/85 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-emerald-500/35 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-base text-slate-900 dark:text-white">Buat Password Baru</h3>
+                        <p class="text-[11px] text-slate-400">Pemulihan akun Epilion aktif</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-set-new-password')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="set-new-password-form" onsubmit="handleUpdatePasswordSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Password Baru</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="new-password-input" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter"
+                               class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-950/80 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Konfirmasi Password Baru</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="confirm-password-input" required minlength="6" autocomplete="new-password" placeholder="Ulangi password baru"
+                               class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/90 bg-slate-50 dark:bg-slate-950/80 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <p id="new-pass-error-msg" class="hidden text-[11px] font-semibold text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
+
+                <button type="submit" id="new-pass-submit-btn"
+                        class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs shadow-md transition cursor-pointer">
+                    Simpan Password Baru
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- TOAST, MAINTENANCE & RELEASE NOTES -->
     <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none"></div>
 
@@ -1086,7 +1187,7 @@
         let isChartScrubbing = false;
 
         /* =========================================================
-           2. AUTENTIKASI & SESI
+           2. AUTENTIKASI, SESI & LUPA PASSWORD
         ========================================================== */
         function loadAuthSession() {
             try { const raw = localStorage.getItem(AUTH_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -1103,10 +1204,98 @@
             const parts = String(fullName || 'U').trim().split(/\s+/);
             return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[1][0]).toUpperCase();
         }
+        function toggleForgotPasswordLink() {
+            const wrap = document.getElementById('forgot-password-link-wrapper');
+            if (wrap) wrap.classList.toggle('hidden', authMode !== 'login');
+        }
+        function openForgotPasswordModal() {
+            const loginEmail = (document.getElementById('login-email-input')?.value || '').trim();
+            const resetEmailInput = document.getElementById('reset-email-input');
+            const errorEl = document.getElementById('reset-error-msg');
+            if (resetEmailInput) resetEmailInput.value = loginEmail;
+            if (errorEl) errorEl.classList.add('hidden');
+            openModal('modal-forgot-password');
+            if (window.lucide) lucide.createIcons();
+        }
+        async function handleForgotPasswordSubmit(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('reset-email-input');
+            const errorEl = document.getElementById('reset-error-msg');
+            const btn = document.getElementById('reset-submit-btn');
+            const email = (emailInput.value || '').trim();
+
+            errorEl.classList.add('hidden');
+            if (!supabaseClient) {
+                errorEl.textContent = 'Supabase SDK belum termuat.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            const originalText = btn.textContent;
+            btn.textContent = 'Mengirim...';
+
+            try {
+                const redirectTo = window.location.origin + window.location.pathname;
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+                if (error) throw error;
+
+                closeModal('modal-forgot-password');
+                showToast('Jika email terdaftar, link reset password telah dikirim.');
+            } catch (err) {
+                errorEl.textContent = err.message || 'Gagal mengirim email reset.';
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+        async function handleUpdatePasswordSubmit(e) {
+            e.preventDefault();
+            const pass = document.getElementById('new-password-input').value;
+            const confirm = document.getElementById('confirm-password-input').value;
+            const errorEl = document.getElementById('new-pass-error-msg');
+            const btn = document.getElementById('new-pass-submit-btn');
+
+            errorEl.classList.add('hidden');
+            if (pass.length < 6) {
+                errorEl.textContent = 'Password minimal 6 karakter.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            if (pass !== confirm) {
+                errorEl.textContent = 'Konfirmasi password tidak sama.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            const originalText = btn.textContent;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                const { data, error } = await supabaseClient.auth.updateUser({ password: pass });
+                if (error) throw error;
+
+                document.getElementById('set-new-password-form')?.reset();
+                closeModal('modal-set-new-password');
+                showToast('Password berhasil diperbarui!');
+                if (data && data.user) {
+                    await bootstrapSupabaseSession(data.user);
+                }
+            } catch (err) {
+                errorEl.textContent = err.message || 'Gagal memperbarui password.';
+                errorEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
         function switchAuthMode(mode) {
             authMode = mode;
             const isReg = mode === 'register';
             document.getElementById('register-name-wrapper').classList.toggle('hidden', !isReg);
+            toggleForgotPasswordLink();
             document.getElementById('auth-submit-btn').innerHTML = isReg
                 ? '<i data-lucide="user-plus" class="w-4 h-4"></i><span>Daftar Akun Baru (Free)</span>'
                 : '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Akun</span>';
@@ -1240,7 +1429,7 @@
         function updateAuthGateVisibility() {
             const gateEl = document.getElementById('auth-gate-screen');
             const appEl = document.getElementById('app-shell');
-            if (!authSession) { gateEl.classList.remove('hidden'); appEl.classList.add('hidden'); if (window.lucide) lucide.createIcons(); return; }
+            if (!authSession) { gateEl.classList.remove('hidden'); appEl.classList.add('hidden'); toggleForgotPasswordLink(); if (window.lucide) lucide.createIcons(); return; }
             gateEl.classList.add('hidden'); appEl.classList.remove('hidden');
             const guest = isGuestMode(), pro = isProLifetime(), planLabel = guest ? 'Mode Tamu' : (pro ? 'Pro' : 'Free');
             document.getElementById('guest-mode-banner').classList.toggle('hidden', !guest);
@@ -1333,7 +1522,6 @@
 
                 let error = null;
                 if (isUpdate) {
-                    // Gunakan UPDATE murni agar tidak memicu batas tambah kantong (FREE_PLAN_LIMIT) pada akun Free
                     const res = await supabaseClient
                         .from('wallets')
                         .update(payload)
@@ -1497,10 +1685,8 @@
                 const priceEl = document.getElementById('upgrade-modal-price'), qrisPriceEl = document.getElementById('upgrade-modal-qris-price');
                 if (priceEl) priceEl.textContent = priceText;
                 if (qrisPriceEl) qrisPriceEl.textContent = priceText;
-                // Sinkronisasi gambar QRIS dinamis
                 const qrisImg = document.getElementById('upgrade-modal-qris-img');
                 if (qrisImg && data.qris_image_url) qrisImg.src = data.qris_image_url.trim();
-                // Sinkronisasi versi, judul & deskripsi About
                 const verText = (data.app_version || 'v1.0.0').trim();
                 const settingsVerEl = document.getElementById('settings-app-version');
                 const aboutVerEl = document.getElementById('about-app-version');
@@ -1510,10 +1696,8 @@
                 if (aboutVerEl) aboutVerEl.textContent = verText;
                 if (aboutTitleEl && data.about_title) aboutTitleEl.textContent = data.about_title.trim();
                 if (aboutDescEl && data.about_description) aboutDescEl.textContent = data.about_description.trim();
-                // Sinkronisasi email dukungan
                 const supportEmailEl = document.getElementById('contact-support-email');
                 if (supportEmailEl && data.support_email) supportEmailEl.textContent = data.support_email.trim();
-                // Kontrol visibilitas Mode Tamu & Pendaftaran Akun Baru
                 const guestWrapper = document.getElementById('guest-login-wrapper');
                 if (guestWrapper) guestWrapper.classList.toggle('hidden', data.allow_guest_mode === false);
                 const regTabBtn = document.getElementById('auth-tab-register');
@@ -1677,7 +1861,6 @@
             wallet.category = category; wallet.name = name; wallet.balance = newBalance; wallet.lastNote = note || category; wallet.color = color; wallet.icon = icon;
             if (!(await upsertWalletToSupabase(wallet, true))) return;
 
-            // Pastikan pertumbuhan tiap dompet selalu punya titik pembanding sebelum perubahan
             if (appState.autoRecordEquity && diff !== 0) {
                 if (!hasWalletHistoryBefore) {
                     const baselinePt = await recordEquitySnapshot(
@@ -1898,7 +2081,6 @@
                     }
                 });
 
-                // Sertakan initialBalance jika belum ada riwayat atau semua riwayat bernilai sama dengan saldo saat ini
                 if (series.length === 0) {
                     if (initBal !== curBal) series.push(initBal);
                     series.push(curBal);
@@ -1960,15 +2142,27 @@
         }
 
         /* =========================================================
-           8. INISIALISASI APLIKASI
+           8. INISIALISASI APLIKASI & LISTENER PASSWORD RECOVERY
         ========================================================== */
         document.addEventListener('DOMContentLoaded', async () => {
             updateAuthGateVisibility();
             renderAll();
             await loadGlobalAppSettings();
-            if (supabaseClient && !isGuestMode() && !SUPABASE_URL.includes('GANTI_DENGAN')) {
-                const { data } = await supabaseClient.auth.getSession();
-                if (data && data.session && data.session.user) await bootstrapSupabaseSession(data.session.user);
+
+            if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN')) {
+                supabaseClient.auth.onAuthStateChange((event, session) => {
+                    if (event === 'PASSWORD_RECOVERY' && session && session.user) {
+                        openModal('modal-set-new-password');
+                        if (window.lucide) lucide.createIcons();
+                    }
+                });
+
+                if (!isGuestMode()) {
+                    const { data } = await supabaseClient.auth.getSession();
+                    if (data && data.session && data.session.user) {
+                        await bootstrapSupabaseSession(data.session.user);
+                    }
+                }
             }
         });
     </script>
