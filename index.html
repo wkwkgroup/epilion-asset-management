@@ -210,20 +210,26 @@
                     <div class="border-t border-slate-200 dark:border-slate-800 w-full"></div>
                 </div>
 
-                <button type="button" onclick="enterGuestMode()"
-                        class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-slate-100 to-slate-200/80 hover:from-slate-200 hover:to-slate-200 dark:from-slate-800/95 dark:to-slate-900 dark:hover:from-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300/80 dark:border-slate-700/90 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
-                    <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Coba Mode Tamu (Simulasi)</span>
-                </button>
+                <div id="guest-login-wrapper" class="space-y-3">
+                    <button type="button" onclick="enterGuestMode()"
+                            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-slate-100 to-slate-200/80 hover:from-slate-200 hover:to-slate-200 dark:from-slate-800/95 dark:to-slate-900 dark:hover:from-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300/80 dark:border-slate-700/90 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                        <i data-lucide="compass" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Coba Mode Tamu (Simulasi)</span>
+                    </button>
 
-                <p class="text-[11px] text-center text-slate-400 leading-relaxed">
-                    Mode Tamu menggunakan data contoh lokal dan <strong>tidak menyimpan</strong> ke Database.
-                </p>
+                    <p class="text-[11px] text-center text-slate-400 leading-relaxed">
+                        Mode Tamu menggunakan data contoh lokal dan <strong>tidak menyimpan</strong> ke Database.
+                    </p>
+                </div>
             </div>
         </div>
 
         <div class="max-w-lg mx-auto text-center text-[11px] text-slate-400">
             &copy; 2026 Epilion Asset Management
+            <span class="mx-1.5 text-slate-300 dark:text-slate-600">&bull;</span>
+            <button type="button" onclick="openAboutModal()" class="hover:text-slate-700 dark:hover:text-slate-200 underline-offset-2 hover:underline transition cursor-pointer">Tentang</button>
+            <span class="mx-1.5 text-slate-300 dark:text-slate-600">&bull;</span>
+            <button type="button" onclick="openContactModal()" class="hover:text-slate-700 dark:hover:text-slate-200 underline-offset-2 hover:underline transition cursor-pointer">Kontak</button>
         </div>
     </div>
 
@@ -548,6 +554,45 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- KARTU BANTUAN & INFORMASI (ABOUT & KONTAK) -->
+                <div class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 rounded-[24px] overflow-hidden shadow-card">
+                    <div class="px-5 pt-4 pb-2">
+                        <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-400">Bantuan & Informasi</h3>
+                    </div>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-700/70">
+                        <button type="button" onclick="openAboutModal()"
+                                class="w-full px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition cursor-pointer text-left">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-brand-primary dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="info" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-display font-bold text-sm text-slate-800 dark:text-white">Tentang Epilion</p>
+                                    <p class="text-[11px] text-slate-400 truncate">Visi, keamanan data & versi aplikasi</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span id="settings-app-version" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-300">v1.0.0</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="openContactModal()"
+                                class="w-full px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition cursor-pointer text-left">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="headphones" class="w-4 h-4"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-display font-bold text-sm text-slate-800 dark:text-white">Hubungi Kami</p>
+                                    <p class="text-[11px] text-slate-400 truncate">Bantuan teknis, saran fitur & pertanyaan akun</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        </button>
+                    </div>
+                </div>
             </main>
         </div>
 
@@ -855,6 +900,98 @@
         </div>
     </div>
 
+    <!-- MODAL 9: Tentang Epilion (About) -->
+    <div id="modal-about" onclick="if(event.target === this) closeModal('modal-about')" class="fixed inset-0 bg-slate-900/55 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 text-white flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                            <polyline points="16 7 22 7 22 13"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="about-app-title" class="font-display font-extrabold text-base text-slate-900 dark:text-white leading-tight">Epilion</h3>
+                        <p class="text-[11px] text-slate-400">Asset Management • <span id="about-app-version" class="font-semibold text-amber-500">v1.0.0</span></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-about')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <p id="about-app-description" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Epilion adalah aplikasi pencatatan dan pemantauan kantong aset pribadi secara real-time. Dirancang ringkas, cepat, dan mudah digunakan agar Anda selalu mengetahui pertumbuhan ekuitas dari berbagai instrumen.
+            </p>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/75 border border-slate-200/80 dark:border-slate-700/70 space-y-2 text-[11px]">
+                <div class="flex items-center gap-2 text-slate-700 dark:text-slate-200 font-semibold">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                    <span>Privasi & Keamanan Cloud</span>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Data disimpan menggunakan Supabase dengan <strong>Row-Level Security (RLS)</strong>, sehingga setiap akun memiliki ruang data privat yang terpisah.
+                </p>
+            </div>
+
+            <div class="pt-1 flex items-center justify-between text-[10px] text-slate-400">
+                <span>&copy; 2026 Epilion Asset Management</span>
+                <button type="button" onclick="closeModal('modal-about'); openContactModal();" class="font-semibold text-brand-primary dark:text-amber-400 hover:underline cursor-pointer">Hubungi Kami</button>
+            </div>
+
+            <button type="button" onclick="closeModal('modal-about')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition cursor-pointer">Tutup</button>
+        </div>
+    </div>
+
+    <!-- MODAL 10: Hubungi Kami (Kontak) -->
+    <div id="modal-contact" onclick="if(event.target === this) closeModal('modal-contact')" class="fixed inset-0 bg-slate-900/55 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="message-square-heart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-base text-slate-900 dark:text-white">Hubungi Kami</h3>
+                        <p class="text-[11px] text-slate-400">Tim dukungan Epilion siap membantu</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-contact')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                Punya pertanyaan seputar akun, laporan kendala, atau masukan fitur baru? Silakan hubungi kami melalui kanal berikut:
+            </p>
+
+            <div class="space-y-2.5">
+                <button type="button" onclick="openWhatsAppSupport()"
+                        class="w-full p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-between gap-3 shadow-md transition cursor-pointer">
+                    <div class="flex items-center gap-3 text-left">
+                        <i data-lucide="message-circle" class="w-5 h-5 shrink-0"></i>
+                        <div>
+                            <p class="font-display font-bold text-xs">Chat WhatsApp Admin</p>
+                            <p class="text-[10px] text-emerald-100">Respon cepat untuk bantuan & upgrade</p>
+                        </div>
+                    </div>
+                    <i data-lucide="external-link" class="w-4 h-4 opacity-80 shrink-0"></i>
+                </button>
+
+                <button type="button" onclick="copySupportEmail()"
+                        class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 flex items-center justify-between gap-3 transition cursor-pointer">
+                    <div class="flex items-center gap-3 text-left min-w-0">
+                        <i data-lucide="mail" class="w-5 h-5 text-brand-primary dark:text-amber-400 shrink-0"></i>
+                        <div class="min-w-0">
+                            <p class="font-display font-bold text-xs">Email Dukungan</p>
+                            <p id="contact-support-email" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">support@epilion.app</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">Salin</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="closeModal('modal-contact')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition cursor-pointer">Tutup</button>
+        </div>
+    </div>
+
     <!-- TOAST, MAINTENANCE & RELEASE NOTES -->
     <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center pointer-events-none"></div>
 
@@ -907,6 +1044,12 @@
             free_max_wallets: 2,
             pro_price: 99000,
             admin_wa_number: '6282113274649',
+            support_email: 'support@epilion.app',
+            about_title: 'Epilion',
+            about_description: 'Epilion adalah aplikasi pencatatan dan pemantauan kantong aset pribadi secara real-time. Dirancang ringkas, cepat, dan mudah digunakan agar Anda selalu mengetahui pertumbuhan ekuitas dari berbagai instrumen.',
+            qris_image_url: 'qris-dana.png',
+            allow_guest_mode: true,
+            allow_registration: true,
             announcement: '',
             app_version: 'v1.0.0',
             release_title: '',
@@ -1324,9 +1467,71 @@
                 const priceEl = document.getElementById('upgrade-modal-price'), qrisPriceEl = document.getElementById('upgrade-modal-qris-price');
                 if (priceEl) priceEl.textContent = priceText;
                 if (qrisPriceEl) qrisPriceEl.textContent = priceText;
+                // Sinkronisasi gambar QRIS dinamis
+                const qrisImg = document.getElementById('upgrade-modal-qris-img');
+                if (qrisImg && data.qris_image_url) qrisImg.src = data.qris_image_url.trim();
+                // Sinkronisasi versi, judul & deskripsi About
+                const verText = (data.app_version || 'v1.0.0').trim();
+                const settingsVerEl = document.getElementById('settings-app-version');
+                const aboutVerEl = document.getElementById('about-app-version');
+                const aboutTitleEl = document.getElementById('about-app-title');
+                const aboutDescEl = document.getElementById('about-app-description');
+                if (settingsVerEl) settingsVerEl.textContent = verText;
+                if (aboutVerEl) aboutVerEl.textContent = verText;
+                if (aboutTitleEl && data.about_title) aboutTitleEl.textContent = data.about_title.trim();
+                if (aboutDescEl && data.about_description) aboutDescEl.textContent = data.about_description.trim();
+                // Sinkronisasi email dukungan
+                const supportEmailEl = document.getElementById('contact-support-email');
+                if (supportEmailEl && data.support_email) supportEmailEl.textContent = data.support_email.trim();
+                // Kontrol visibilitas Mode Tamu & Pendaftaran Akun Baru
+                const guestWrapper = document.getElementById('guest-login-wrapper');
+                if (guestWrapper) guestWrapper.classList.toggle('hidden', data.allow_guest_mode === false);
+                const regTabBtn = document.getElementById('auth-tab-register');
+                if (regTabBtn) {
+                    const allowReg = data.allow_registration !== false;
+                    regTabBtn.classList.toggle('hidden', !allowReg);
+                    if (!allowReg && authMode === 'register') switchAuthMode('login');
+                }
                 showReleaseNotesIfActive();
                 if (window.lucide) lucide.createIcons();
             } catch (err) { console.warn('Gagal memuat app_settings:', err); }
+        }
+        function openAboutModal() {
+            const verText = (globalAppConfig.app_version || 'v1.0.0').trim();
+            const aboutVerEl = document.getElementById('about-app-version');
+            const aboutTitleEl = document.getElementById('about-app-title');
+            const aboutDescEl = document.getElementById('about-app-description');
+            if (aboutVerEl) aboutVerEl.textContent = verText;
+            if (aboutTitleEl && globalAppConfig.about_title) aboutTitleEl.textContent = globalAppConfig.about_title;
+            if (aboutDescEl && globalAppConfig.about_description) aboutDescEl.textContent = globalAppConfig.about_description;
+            openModal('modal-about');
+            if (window.lucide) lucide.createIcons();
+        }
+        function openContactModal() {
+            const supportEmailEl = document.getElementById('contact-support-email');
+            if (supportEmailEl) supportEmailEl.textContent = (globalAppConfig.support_email || 'support@epilion.app').trim();
+            openModal('modal-contact');
+            if (window.lucide) lucide.createIcons();
+        }
+        function openWhatsAppSupport() {
+            const adminWa = (globalAppConfig.admin_wa_number || '6282113274649').replace(/\D/g, '');
+            const userEmail = (authSession && authSession.email) ? authSession.email : '-';
+            const message = `Halo Admin Epilion, saya ingin bertanya / butuh bantuan terkait aplikasi Epilion.\n\nEmail Akun: ${userEmail}`;
+            window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        }
+        function copySupportEmail() {
+            const email = (globalAppConfig.support_email || 'support@epilion.app').trim();
+            const tempInput = document.createElement('input');
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Email ${email} disalin!`);
+            } catch (e) {
+                showToast(`Email: ${email}`);
+            }
+            document.body.removeChild(tempInput);
         }
         function openWhatsAppUpgradeConfirmation() {
             const adminWa = (globalAppConfig.admin_wa_number || '6282113274649').replace(/\D/g, '');
