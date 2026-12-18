@@ -1316,13 +1316,43 @@
                 if (!silent) showToast('Gagal memuat data dari Database', 'error');
             } finally { setSyncStatusIndicator('Tersinkron'); }
         }
-        async function upsertWalletToSupabase(wallet) {
+        async function upsertWalletToSupabase(wallet, isUpdate = false) {
             if (!authSession || isGuestMode() || !supabaseClient) return true;
             setSyncStatusIndicator('Menyimpan...');
             try {
-                const { error } = await supabaseClient.from('wallets').upsert({ id: wallet.id, user_id: authSession.userId, category: wallet.category, name: wallet.name, balance: Number(wallet.balance) || 0, initial_balance: Number(wallet.initialBalance) || 0, last_note: wallet.lastNote || wallet.category, color: wallet.color || '#10B981', icon: wallet.icon || 'wallet', updated_at: new Date().toISOString() }, { onConflict: 'id' });
+                const payload = {
+                    category: wallet.category,
+                    name: wallet.name,
+                    balance: Number(wallet.balance) || 0,
+                    initial_balance: Number(wallet.initialBalance) || 0,
+                    last_note: wallet.lastNote || wallet.category,
+                    color: wallet.color || '#10B981',
+                    icon: wallet.icon || 'wallet',
+                    updated_at: new Date().toISOString()
+                };
+
+                let error = null;
+                if (isUpdate) {
+                    // Gunakan UPDATE murni agar tidak memicu batas tambah kantong (FREE_PLAN_LIMIT) pada akun Free
+                    const res = await supabaseClient
+                        .from('wallets')
+                        .update(payload)
+                        .eq('id', wallet.id)
+                        .eq('user_id', authSession.userId);
+                    error = res.error;
+                } else {
+                    const res = await supabaseClient
+                        .from('wallets')
+                        .insert({ id: wallet.id, user_id: authSession.userId, ...payload });
+                    error = res.error;
+                }
+
                 if (error) {
-                    if (error.message && error.message.includes('FREE_PLAN_LIMIT')) { showToast(`Akun Free maksimal ${getMaxWalletsAllowed()} kantong. Upgrade ke Pro!`, 'error'); openModal('modal-upgrade-pro'); return false; }
+                    if (!isUpdate && error.message && error.message.includes('FREE_PLAN_LIMIT')) {
+                        showToast(`Akun Free maksimal ${getMaxWalletsAllowed()} kantong. Upgrade ke Pro!`, 'error');
+                        openModal('modal-upgrade-pro');
+                        return false;
+                    }
                     throw error;
                 }
                 appState.lastSyncTime = new Date().toISOString(); saveState(); renderSyncTimestamps(); return true;
@@ -1645,7 +1675,7 @@
             );
 
             wallet.category = category; wallet.name = name; wallet.balance = newBalance; wallet.lastNote = note || category; wallet.color = color; wallet.icon = icon;
-            if (!(await upsertWalletToSupabase(wallet))) return;
+            if (!(await upsertWalletToSupabase(wallet, true))) return;
 
             // Pastikan pertumbuhan tiap dompet selalu punya titik pembanding sebelum perubahan
             if (appState.autoRecordEquity && diff !== 0) {
