@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="dark light">
+    <meta id="meta-color-scheme" name="color-scheme" content="only light">
     <title>Epilion Asset Management - Kantong & Aset</title>
 
     <!-- PROTEKSI PRIVASI -->
@@ -55,9 +55,17 @@
     <style>
         :root {
             --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
-            color-scheme: light;
+            color-scheme: only light;
         }
         html.dark {
+            color-scheme: dark;
+        }
+        html {
+            background-color: #E2E8F0;
+            color-scheme: only light;
+        }
+        html.dark {
+            background-color: #030712;
             color-scheme: dark;
         }
         html {
@@ -1693,7 +1701,9 @@
         function applyTheme() {
             const isDark = Boolean(appState.darkMode);
             document.documentElement.classList.toggle('dark', isDark);
-            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'only light';
+            const metaColorScheme = document.getElementById('meta-color-scheme');
+            if (metaColorScheme) metaColorScheme.setAttribute('content', isDark ? 'dark' : 'only light');
             const metaTheme = document.getElementById('meta-theme-color');
             if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0B0F19' : '#E2E8F0');
             const iconName = isDark ? 'sun' : 'moon';
