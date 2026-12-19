@@ -1468,7 +1468,12 @@
             showToast('Data simulasi dikembalikan ke awal');
         }
         async function logoutSession() {
-            if (!isGuestMode() && supabaseClient) await supabaseClient.auth.signOut().catch(() => {});
+            const wasGuest = isGuestMode();
+            if (!wasGuest && supabaseClient) await supabaseClient.auth.signOut().catch(() => {});
+            if (!wasGuest) {
+                localStorage.removeItem(STORAGE_KEY);
+                appState = JSON.parse(JSON.stringify(defaultState));
+            }
             saveAuthSession(null);
             dismissReleaseModal();
             switchTab('home');
