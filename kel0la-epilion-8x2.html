@@ -58,7 +58,7 @@
                     <input type="password" id="admin-password" required placeholder="••••••••"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-white text-sm focus:outline-none focus:border-amber-500">
                 </div>
-                <p id="admin-login-error" class="hidden text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
+                <p id="admin-login-error" class="hidden text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2 break-words"></p>
                 <button type="submit" id="btn-admin-login"
                         class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm transition cursor-pointer">
                     Masuk
@@ -316,6 +316,8 @@
     <script>
         const SUPABASE_URL = 'https://njsrsqbwgbzchesukuny.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qc3JzcWJ3Z2J6Y2hlc3VrdW55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNTIzMjYsImV4cCI6MjExMjkyODMyNn0.cL8UKClLwpgYHc7ZOrbTM9t7POJaXEXQmDH6e8xmOcs';
+        const ADMIN_EMAIL = 'aps.dandi@gmail.com';
+
         let supabaseClient = null;
         function initSupabase() {
             try {
@@ -341,6 +343,13 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        // Validasi URL gambar QRIS agar hanya menerima https:// atau path relatif gambar yang aman
+        function isSafeQrisUrl(url) {
+            const trimmed = String(url || '').trim();
+            if (!trimmed) return false;
+            return /^https:\/\/[^\s]+$/i.test(trimmed) || /^[a-zA-Z0-9._/-]+\.(png|jpe?g|webp)$/i.test(trimmed);
         }
 
         function showToast(msg, type = 'success') {
@@ -410,10 +419,11 @@
         }
 
         async function enterAdminDashboard(user) {
-            if (!supabaseClient) return;
-            // Verifikasi akses admin di server sebelum menampilkan dashboard
+            if (!supabaseClient || !user) return;
+            const userEmail = (user.email || '').trim().toLowerCase();
+            // Verifikasi akses admin baik di sisi klien (email) maupun server (RPC)
             const { error: authCheckError } = await supabaseClient.rpc('admin_list_users');
-            if (authCheckError) {
+            if (userEmail !== ADMIN_EMAIL || authCheckError) {
                 await supabaseClient.auth.signOut().catch(() => {});
                 const errEl = document.getElementById('admin-login-error');
                 if (errEl) {
@@ -495,14 +505,13 @@
                 const safeUserId = escapeHtml(u.user_id || '');
                 const safeName = escapeHtml(u.full_name || '-');
                 const safeEmail = escapeHtml(u.email || '-');
-                const rawEmailAttr = encodeURIComponent(u.email || '');
                 const badge = isPro
                     ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold text-[10px]">Pro</span>'
                     : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold text-[10px]">Free</span>';
                 const actionBtn = isPro
-                    ? `<button onclick="toggleUserPlan('${safeUserId}', '${nextPlan}', decodeURIComponent('${rawEmailAttr}'))" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[11px] font-medium transition cursor-pointer">Jadikan Free</button>`
-                    : `<button onclick="toggleUserPlan('${safeUserId}', '${nextPlan}', decodeURIComponent('${rawEmailAttr}'))" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px] transition cursor-pointer">Jadikan Pro</button>`;
-                const deleteBtn = `<button onclick="openDeleteUserModal('${safeUserId}', decodeURIComponent('${rawEmailAttr}'))" title="Hapus User" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
+                    ? `<button onclick="toggleUserPlanById('${safeUserId}', '${nextPlan}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[11px] font-medium transition cursor-pointer">Jadikan Free</button>`
+                    : `<button onclick="toggleUserPlanById('${safeUserId}', '${nextPlan}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px] transition cursor-pointer">Jadikan Pro</button>`;
+                const deleteBtn = `<button onclick="openDeleteUserModalById('${safeUserId}')" title="Hapus User" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
 
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
@@ -526,8 +535,9 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        async function toggleUserPlan(userId, newPlan, email) {
-            if (!supabaseClient) return;
+        async function toggleUserPlanById(userId, newPlan) {
+            const user = allUsers.find(u => u.user_id === userId);
+            if (!supabaseClient || !user) return;
             try {
                 const { error } = await supabaseClient.rpc('admin_set_user_plan', {
                     target_user_id: userId,
@@ -535,21 +545,21 @@
                 });
                 if (error) throw error;
 
-                const idx = allUsers.findIndex(u => u.user_id === userId);
-                if (idx !== -1) allUsers[idx].plan = newPlan;
-
+                user.plan = newPlan;
                 updateStats();
                 renderUsersTable();
-                showToast(`Paket ${email} diubah ke ${newPlan === 'pro_lifetime' ? 'Pro' : 'Free'}`);
+                showToast(`Paket ${user.email || userId} diubah ke ${newPlan === 'pro_lifetime' ? 'Pro' : 'Free'}`);
             } catch (err) {
                 console.error(err);
                 showToast('Gagal mengubah status: ' + err.message, 'error');
             }
         }
 
-        function openDeleteUserModal(userId, email) {
+        function openDeleteUserModalById(userId) {
+            const user = allUsers.find(u => u.user_id === userId);
+            const email = user?.email || '';
             document.getElementById('delete-user-id').value = userId;
-            document.getElementById('delete-user-expected-email').value = email || '';
+            document.getElementById('delete-user-expected-email').value = email;
             document.getElementById('delete-confirm-email-input').value = '';
             document.getElementById('delete-user-label').textContent = `Hapus permanen akun ${email}?`;
             validateDeleteConfirmation();
@@ -632,6 +642,12 @@
         async function saveAppConfig(e) {
             e.preventDefault();
             if (!supabaseClient) return;
+            const qrisRaw = document.getElementById('cfg-qris-url').value.trim() || 'qris-dana.png';
+            if (!isSafeQrisUrl(qrisRaw)) {
+                showToast('URL QRIS harus berupa path gambar aman atau https://', 'error');
+                return;
+            }
+            const waClean = document.getElementById('cfg-wa-number').value.replace(/\D/g, '');
             const btn = document.getElementById('btn-save-cfg');
             btn.disabled = true;
             btn.textContent = 'Menyimpan...';
@@ -640,10 +656,10 @@
                     id: 1,
                     free_max_wallets: parseInt(document.getElementById('cfg-max-wallets').value, 10) || 2,
                     pro_price: parseInt(document.getElementById('cfg-pro-price').value, 10) || 99000,
-                    admin_wa_number: document.getElementById('cfg-wa-number').value.trim(),
+                    admin_wa_number: waClean || '6282113274649',
                     announcement: document.getElementById('cfg-announcement').value.trim(),
                     support_email: document.getElementById('cfg-support-email').value.trim() || 'support@epilion.app',
-                    qris_image_url: document.getElementById('cfg-qris-url').value.trim() || 'qris-dana.png',
+                    qris_image_url: qrisRaw,
                     about_title: document.getElementById('cfg-about-title').value.trim() || 'Epilion',
                     about_description: document.getElementById('cfg-about-desc').value.trim(),
                     allow_guest_mode: document.getElementById('cfg-allow-guest').checked,
@@ -665,6 +681,17 @@
                 btn.disabled = false;
                 btn.textContent = 'Simpan';
             }
+        }
+
+        // Otomatis kunci kembali dashboard jika sesi berakhir atau keluar
+        if (supabaseClient) {
+            supabaseClient.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_OUT' || !session?.user) {
+                    document.getElementById('admin-dashboard')?.classList.add('hidden');
+                    document.getElementById('admin-login-screen')?.classList.remove('hidden');
+                    allUsers = [];
+                }
+            });
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
