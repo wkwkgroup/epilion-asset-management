@@ -68,12 +68,6 @@
             background-color: #030712;
             color-scheme: dark;
         }
-        html {
-            background-color: #E2E8F0;
-        }
-        html.dark {
-            background-color: #030712;
-        }
         body {
             background: linear-gradient(145deg, #E2E8F0 0%, #CBD5E1 100%);
             min-height: 100vh;
@@ -877,7 +871,7 @@
         </div>
     </div>
 
-    <!-- MODAL 7: Upgrade Pro -->
+    <!-- MODAL 7: Upgrade Pro (Terhubung Harga Coret, Promo, Merchant & Info Transfer Manual) -->
     <div id="modal-upgrade-pro" onclick="if(event.target === this) closeModal('modal-upgrade-pro')" class="fixed inset-0 bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 dark:border dark:border-amber-500/40 rounded-[28px] max-w-sm w-full p-6 shadow-2xl text-center space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between">
@@ -886,7 +880,7 @@
             </div>
             <div>
                 <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Sekali Bayar Selamanya</p>
-                <h3 id="upgrade-modal-price" class="font-display font-extrabold text-3xl text-slate-900 dark:text-white tracking-tight">Rp99.000</h3>
+                <div id="upgrade-modal-price" class="font-display font-extrabold text-3xl text-slate-900 dark:text-white tracking-tight mt-0.5">Rp99.000</div>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Buka <strong>kantong tanpa batas</strong> dan semua kategori selamanya.</p>
             </div>
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
@@ -894,7 +888,8 @@
                 <div class="bg-white p-2 rounded-xl inline-block shadow-xs">
                     <img id="upgrade-modal-qris-img" src="qris-dana.png" alt="QRIS DANA" onerror="this.src='https://placehold.co/220x220/FFFFFF/0F172A?text=QRIS+DANA'" class="w-48 h-48 object-contain rounded-lg mx-auto">
                 </div>
-                <p class="text-[10px] text-slate-400">Nominal transfer: <strong id="upgrade-modal-qris-price" class="text-slate-700 dark:text-slate-200">Rp99.000</strong> • a.n. Epilion</p>
+                <p class="text-[10px] text-slate-400">Nominal transfer: <strong id="upgrade-modal-qris-price" class="text-slate-700 dark:text-slate-200">Rp99.000</strong> • a.n. <span id="upgrade-modal-qris-merchant">Epilion</span></p>
+                <p id="upgrade-modal-manual-payment" class="hidden text-[10px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"></p>
             </div>
             <div class="space-y-2">
                 <button type="button" onclick="openWhatsAppUpgradeConfirmation()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs flex items-center justify-center gap-2 shadow-md transition cursor-pointer"><i data-lucide="message-circle" class="w-4 h-4"></i><span>Saya Sudah Bayar (Konfirmasi WA)</span></button>
@@ -1026,7 +1021,7 @@
         </div>
     </div>
 
-    <!-- MODAL 11: Lupa Password (Kirim Link Reset) -->
+    <!-- MODAL 11: Lupa Password -->
     <div id="modal-forgot-password" onclick="if(event.target === this) closeModal('modal-forgot-password')" class="fixed inset-0 bg-slate-900/55 dark:bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-start justify-between gap-2">
@@ -1074,7 +1069,7 @@
         </div>
     </div>
 
-    <!-- MODAL 12: Set Password Baru (Setelah Klik Link Recovery) -->
+    <!-- MODAL 12: Set Password Baru -->
     <div id="modal-set-new-password" class="fixed inset-0 bg-slate-900/65 dark:bg-slate-950/85 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 dark:border dark:border-emerald-500/35 rounded-[28px] max-w-sm w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-start justify-between gap-2">
@@ -1129,7 +1124,7 @@
             <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto"><i data-lucide="wrench" class="w-7 h-7"></i></div>
             <div class="space-y-1.5">
                 <h2 class="font-display font-extrabold text-xl text-white">Sedang Maintenance</h2>
-                <p class="text-xs text-slate-400 leading-relaxed">Epilion sedang dalam pemeliharaan untuk peningkatan layanan. Silakan kembali beberapa saat lagi.</p>
+                <p id="maintenance-message-text" class="text-xs text-slate-400 leading-relaxed">Epilion sedang dalam pemeliharaan untuk peningkatan layanan. Silakan kembali beberapa saat lagi.</p>
             </div>
             <button type="button" onclick="loadGlobalAppSettings()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-xs transition cursor-pointer">Coba Muat Ulang</button>
         </div>
@@ -1172,19 +1167,26 @@
         let globalAppConfig = {
             free_max_wallets: 2,
             pro_price: 99000,
+            pro_original_price: 199000,
+            promo_label: '',
             admin_wa_number: '6282113274649',
             support_email: 'support@epilion.app',
             about_title: 'Epilion',
             about_description: 'Epilion adalah aplikasi pencatatan dan pemantauan kantong aset pribadi secara real-time. Dirancang ringkas, cepat, dan mudah digunakan agar Anda selalu mengetahui pertumbuhan ekuitas dari berbagai instrumen.',
             qris_image_url: 'qris-dana.png',
+            qris_merchant_name: 'Epilion',
+            manual_payment_info: '',
             allow_guest_mode: true,
             allow_registration: true,
+            allow_google_login: true,
             announcement: '',
             app_version: 'v1.0.0',
+            min_app_version: 'v1.0.0',
             release_title: '',
             release_notes: '',
             release_active: false,
-            maintenance_mode: false
+            maintenance_mode: false,
+            maintenance_message: 'Epilion sedang dalam pemeliharaan untuk peningkatan layanan. Silakan kembali beberapa saat lagi.'
         };
 
         const ALL_WALLET_CATEGORIES = ['Deposito', 'Dana Darurat', 'ETF', 'Saham', 'Cash', 'Lainnya'];
@@ -1213,6 +1215,7 @@
         let pendingWalletReview = null;
         let currentChartCoords = [];
         let isChartScrubbing = false;
+        let isPasswordRecoveryFlow = false;
 
         /* =========================================================
            2. AUTENTIKASI, SESI & LUPA PASSWORD
@@ -1317,24 +1320,15 @@
             const submitBtn = document.getElementById('new-pass-submit-btn');
             if (errorEl) errorEl.classList.add('hidden');
             if (newPassword.length < 6) {
-                if (errorEl) {
-                    errorEl.textContent = 'Password minimal 6 karakter.';
-                    errorEl.classList.remove('hidden');
-                }
+                if (errorEl) { errorEl.textContent = 'Password minimal 6 karakter.'; errorEl.classList.remove('hidden'); }
                 return;
             }
             if (newPassword !== confirmPassword) {
-                if (errorEl) {
-                    errorEl.textContent = 'Konfirmasi password tidak cocok.';
-                    errorEl.classList.remove('hidden');
-                }
+                if (errorEl) { errorEl.textContent = 'Konfirmasi password tidak cocok.'; errorEl.classList.remove('hidden'); }
                 return;
             }
             if (!supabaseClient) {
-                if (errorEl) {
-                    errorEl.textContent = 'Supabase SDK gagal dimuat.';
-                    errorEl.classList.remove('hidden');
-                }
+                if (errorEl) { errorEl.textContent = 'Supabase SDK gagal dimuat.'; errorEl.classList.remove('hidden'); }
                 return;
             }
             if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Menyimpan...'; }
@@ -1345,10 +1339,7 @@
                 closeModal('modal-set-new-password');
                 showToast('Password berhasil diperbarui!');
             } catch (err) {
-                if (errorEl) {
-                    errorEl.textContent = err.message || 'Gagal memperbarui password.';
-                    errorEl.classList.remove('hidden');
-                }
+                if (errorEl) { errorEl.textContent = err.message || 'Gagal memperbarui password.'; errorEl.classList.remove('hidden'); }
             } finally {
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Simpan Password Baru'; }
             }
@@ -1400,7 +1391,7 @@
                     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                     if (error) throw error;
                     await bootstrapSupabaseSession(data.user);
-                    showToast(`Selamat datang, ${authSession.fullName}!`);
+                    if (authSession) showToast(`Selamat datang, ${authSession.fullName}!`);
                 }
             } catch (err) {
                 errorEl.textContent = err.message || 'Gagal autentikasi.';
@@ -1427,7 +1418,19 @@
             }
         }
         async function bootstrapSupabaseSession(user) {
-            const { data: profile } = await supabaseClient.from('profiles').select('full_name, plan').eq('id', user.id).single();
+            const { data: profile } = await supabaseClient.from('profiles').select('full_name, plan, is_suspended').eq('id', user.id).single();
+            if (profile && profile.is_suspended) {
+                await supabaseClient.auth.signOut().catch(() => {});
+                saveAuthSession(null);
+                updateAuthGateVisibility();
+                const errorEl = document.getElementById('login-error-msg');
+                if (errorEl) {
+                    errorEl.textContent = 'Akun Anda sedang ditangguhkan oleh admin. Hubungi dukungan untuk informasi lebih lanjut.';
+                    errorEl.classList.remove('hidden');
+                }
+                showToast('Akun Anda sedang ditangguhkan', 'error');
+                return;
+            }
             const plan = (profile && profile.plan) || 'free';
             const fullName = (profile && profile.full_name) || (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
             saveAuthSession({ mode: 'USER', userId: user.id, email: user.email, fullName, plan });
@@ -1620,7 +1623,6 @@
         /* =========================================================
            4. STORAGE, KEAMANAN (XSS) & FORMATTER
         ========================================================== */
-        // Helper keamanan untuk mencegah XSS saat menyisipkan teks dinamis ke innerHTML
         function escapeHtml(value) {
             if (value === null || value === undefined) return '';
             return String(value)
@@ -1763,16 +1765,39 @@
                 const { data, error } = await supabaseClient.from('app_settings').select('*').eq('id', 1).single();
                 if (error || !data) return;
                 globalAppConfig = { ...globalAppConfig, ...data };
+
                 const maintEl = document.getElementById('maintenance-overlay');
                 if (maintEl) { maintEl.classList.toggle('hidden', !data.maintenance_mode); maintEl.classList.toggle('flex', Boolean(data.maintenance_mode)); }
+                const maintMsgEl = document.getElementById('maintenance-message-text');
+                if (maintMsgEl && data.maintenance_message) maintMsgEl.textContent = data.maintenance_message.trim();
+
                 const bannerEl = document.getElementById('global-announcement-banner'), bannerText = document.getElementById('global-announcement-text');
                 if (bannerEl && bannerText) { const msg = (data.announcement || '').trim(); bannerText.textContent = msg; bannerEl.classList.toggle('hidden', !msg); }
+
                 const proPrice = Number(data.pro_price) || 99000, priceText = 'Rp' + new Intl.NumberFormat('id-ID').format(proPrice);
+                const proOrigPrice = Number(data.pro_original_price) || 0;
+                const promoLabel = (data.promo_label || '').trim();
                 const priceEl = document.getElementById('upgrade-modal-price'), qrisPriceEl = document.getElementById('upgrade-modal-qris-price');
-                if (priceEl) priceEl.textContent = priceText;
+                if (priceEl) {
+                    const promoBadgeHtml = promoLabel ? `<div class="mb-1"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[10px] font-bold border border-amber-500/30">${escapeHtml(promoLabel)}</span></div>` : '';
+                    const origHtml = proOrigPrice > proPrice ? `<span class="block text-sm font-semibold text-slate-400 line-through">Rp${new Intl.NumberFormat('id-ID').format(proOrigPrice)}</span>` : '';
+                    priceEl.innerHTML = `${promoBadgeHtml}${origHtml}<span>${priceText}</span>`;
+                }
                 if (qrisPriceEl) qrisPriceEl.textContent = priceText;
+
+                const qrisMerchantEl = document.getElementById('upgrade-modal-qris-merchant');
+                if (qrisMerchantEl) qrisMerchantEl.textContent = (data.qris_merchant_name || 'Epilion').trim();
+
+                const manualPayEl = document.getElementById('upgrade-modal-manual-payment');
+                if (manualPayEl) {
+                    const manualText = (data.manual_payment_info || '').trim();
+                    manualPayEl.textContent = manualText;
+                    manualPayEl.classList.toggle('hidden', !manualText);
+                }
+
                 const qrisImg = document.getElementById('upgrade-modal-qris-img');
                 if (qrisImg && data.qris_image_url && isSafeImageUrl(data.qris_image_url)) qrisImg.src = data.qris_image_url.trim();
+
                 const verText = (data.app_version || 'v1.0.0').trim();
                 const settingsVerEl = document.getElementById('settings-app-version');
                 const aboutVerEl = document.getElementById('about-app-version');
@@ -1782,10 +1807,16 @@
                 if (aboutVerEl) aboutVerEl.textContent = verText;
                 if (aboutTitleEl && data.about_title) aboutTitleEl.textContent = data.about_title.trim();
                 if (aboutDescEl && data.about_description) aboutDescEl.textContent = data.about_description.trim();
+
                 const supportEmailEl = document.getElementById('contact-support-email');
                 if (supportEmailEl && data.support_email) supportEmailEl.textContent = data.support_email.trim();
+
                 const guestWrapper = document.getElementById('guest-login-wrapper');
                 if (guestWrapper) guestWrapper.classList.toggle('hidden', data.allow_guest_mode === false);
+
+                const googleBtn = document.getElementById('btn-google-login');
+                if (googleBtn) googleBtn.classList.toggle('hidden', data.allow_google_login === false);
+
                 const regTabBtn = document.getElementById('auth-tab-register');
                 if (regTabBtn) {
                     const allowReg = data.allow_registration !== false;
@@ -1935,7 +1966,7 @@
         function cancelReviewWalletChange() { closeModal('modal-review-wallet-change'); openModal('modal-edit-wallet'); }
         async function confirmAndSaveWalletChange() {
             if (!pendingWalletReview) return;
-            const { walletId, category, name, oldBalance, newBalance, diff, note, color, icon } = pendingWalletReview;
+            const { walletId, category, name, newBalance, diff, note, color, icon } = pendingWalletReview;
             const wallet = appState.wallets.find(w => w.id === walletId); if (!wallet) return;
 
             const prevTotal = getTotalWalletsBalance();
@@ -2130,6 +2161,23 @@
             const deltaEl = document.getElementById('portfolio-delta-badge');
             deltaEl.className = `inline-flex items-center gap-1.5 mt-2 text-xs font-semibold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
             deltaEl.innerHTML = `<span>${isPositive ? '+' : '-'}${formatMoney(Math.abs(diff), true)} (${isPositive ? '+' : ''}${pct.toFixed(2)}%)</span> <span class="text-slate-400 font-normal">periode ${escapeHtml(portfolioRange)}</span>`;
+
+            // Ringkasan MoM & YoY
+            const momSeries = computePeriodicSeries('MoM');
+            const lastMom = momSeries[momSeries.length - 1];
+            const momEl = document.getElementById('portfolio-mom-summary');
+            if (momEl && lastMom) {
+                momEl.textContent = `${lastMom.delta >= 0 ? '+' : '-'}${formatMoney(Math.abs(lastMom.delta), true)} (${lastMom.delta >= 0 ? '+' : ''}${lastMom.pct.toFixed(2)}%)`;
+                momEl.className = `font-display font-bold text-xs sm:text-sm mt-0.5 ${lastMom.delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
+            }
+            const yoySeries = computePeriodicSeries('YoY');
+            const lastYoy = yoySeries[yoySeries.length - 1];
+            const yoyEl = document.getElementById('portfolio-yoy-summary');
+            if (yoyEl && lastYoy) {
+                yoyEl.textContent = `${lastYoy.delta >= 0 ? '+' : '-'}${formatMoney(Math.abs(lastYoy.delta), true)} (${lastYoy.delta >= 0 ? '+' : ''}${lastYoy.pct.toFixed(2)}%)`;
+                yoyEl.className = `font-display font-bold text-xs sm:text-sm mt-0.5 ${lastYoy.delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
+            }
+
             const w = 500, h = 220, pL = 18, pR = 56, pT = 22, pB = 28, plotW = w - pL - pR, plotH = h - pT - pB;
             const vals = renderPts.map(p => Number(p.value) || 0), minRaw = Math.min(...vals), maxRaw = Math.max(...vals), span = Math.max(maxRaw - minRaw, maxRaw * 0.1, 1);
             const minV = Math.max(0, minRaw - span * 0.18), maxV = maxRaw + span * 0.18, vRange = Math.max(maxV - minV, 1);
@@ -2142,101 +2190,134 @@
                 const axisLabel = appState.hideBalance ? '••••' : formatCompactAxis(gVal);
                 return `<line x1="${pL}" y1="${gy.toFixed(1)}" x2="${pL + plotW}" y2="${gy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="3 3" class="text-slate-500"/><text x="${pL + plotW + 8}" y="${(gy + 3.5).toFixed(1)}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600">${axisLabel}</text>`;
             }).join('');
-            const firstLabel = formatShortIndoDate(renderPts[0].date), midLabel = formatShortIndoDate(renderPts[Math.floor((renderPts.length - 1) / 2)].date), lastLabel = formatShortIndoDate(renderPts[renderPts.length - 1].date);
-            const dotsSvg = currentChartCoords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.8" fill="${lineColor}" stroke="white" stroke-width="1.2" class="dark:stroke-[#111613]"/>`).join('');
-            document.getElementById('equity-svg-container').innerHTML = `<svg id="equity-main-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" class="w-full h-full mx-auto block select-none"><defs><linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${lineColor}" stop-opacity="0.28"/><stop offset="100%" stop-color="${lineColor}" stop-opacity="0.01"/></linearGradient></defs>${gridSvg}<path d="${areaPath}" fill="url(#eqGrad)"/><path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${dotsSvg}<text x="${pL}" y="${h - 8}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600" text-anchor="start">${firstLabel}</text>${renderPts.length > 2 ? `<text x="${(pL + plotW / 2).toFixed(1)}" y="${h - 8}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600" text-anchor="middle">${midLabel}</text>` : ''}<text x="${pL + plotW}" y="${h - 8}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="600" text-anchor="end">${lastLabel}</text><line id="equity-cursor-line" x1="0" y1="${pT}" x2="0" y2="${pT + plotH}" stroke="${lineColor}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0" pointer-events="none"/><circle id="equity-cursor-dot" cx="0" cy="0" r="5" fill="${lineColor}" stroke="white" stroke-width="2" opacity="0" pointer-events="none"/></svg>`;
-            attachEquityChartEvents();
-            const lastMom = computePeriodicSeries('MoM').slice(-1)[0] || { delta: 0, pct: 0 }, lastYoy = computePeriodicSeries('YoY').slice(-1)[0] || { delta: 0, pct: 0 };
-            const momEl = document.getElementById('portfolio-mom-summary'), yoyEl = document.getElementById('portfolio-yoy-summary');
-            momEl.className = `font-display font-bold text-xs sm:text-sm mt-0.5 ${lastMom.delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
-            yoyEl.className = `font-display font-bold text-xs sm:text-sm mt-0.5 ${lastYoy.delta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
-            momEl.textContent = `${lastMom.delta >= 0 ? '+' : '-'}${formatMoney(Math.abs(lastMom.delta), true)} (${lastMom.delta >= 0 ? '+' : ''}${lastMom.pct.toFixed(1)}%)`;
-            yoyEl.textContent = `${lastYoy.delta >= 0 ? '+' : '-'}${formatMoney(Math.abs(lastYoy.delta), true)} (${lastYoy.delta >= 0 ? '+' : ''}${lastYoy.pct.toFixed(1)}%)`;
-            renderPeriodicGrowthChart();
-            document.getElementById('wallet-growth-badge').textContent = `${appState.wallets.length} Dompet`;
-            const timeline = getAllEquityTimeline();
-            const walletStats = appState.wallets.map((w, i) => {
-                const color = getWalletColor(w, i);
-                const curBal = Number(w.balance) || 0;
-                const initBal = w.initialBalance !== undefined ? Number(w.initialBalance) : curBal;
-                const series = [];
-
-                timeline.forEach(pt => {
-                    if (pt.walletBreakdown && pt.walletBreakdown[w.id] !== undefined) {
-                        series.push(Number(pt.walletBreakdown[w.id].balance) || 0);
-                    }
-                });
-
-                if (series.length === 0) {
-                    if (initBal !== curBal) series.push(initBal);
-                    series.push(curBal);
-                } else {
-                    if (series[series.length - 1] !== curBal) series.push(curBal);
-                    if (series.length === 1 && initBal !== curBal) {
-                        series.unshift(initBal);
-                    } else if (series.every(v => v === curBal) && initBal !== curBal) {
-                        series.unshift(initBal);
-                    }
-                }
-
-                const baseVal = series.length > 0 ? series[0] : initBal;
-                const delta = curBal - baseVal;
-                const pctW = baseVal > 0 ? (delta / baseVal) * 100 : (curBal > 0 ? 100 : 0);
-                return { w, color, curBal, baseVal, delta, pct: pctW, series };
-            });
-            const multiEl = document.getElementById('wallet-multiline-chart');
-            if (multiEl) {
-                if (walletStats.length === 0) multiEl.innerHTML = '';
-                else {
-                    const mw = 420, mh = 150, mpL = 8, mpR = 12, mpT = 12, mpB = 12, mPlotW = mw - mpL - mpR, mPlotH = mh - mpT - mpB, maxAll = Math.max(...walletStats.flatMap(s => s.series), 1) * 1.08;
-                    const paths = walletStats.map(s => {
-                        const ptsArr = s.series.length === 1 ? [s.series[0], s.series[0]] : s.series;
-                        const d = ptsArr.map((v, idx) => `${idx === 0 ? 'M' : 'L'} ${(mpL + (idx / (ptsArr.length - 1)) * mPlotW).toFixed(1)} ${(mpT + mPlotH - (v / maxAll) * mPlotH).toFixed(1)}`).join(' ');
-                        return `<path d="${d}" fill="none" stroke="${escapeHtml(s.color)}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${(mpL + mPlotW).toFixed(1)}" cy="${(mpT + mPlotH - (ptsArr[ptsArr.length - 1] / maxAll) * mPlotH).toFixed(1)}" r="3.2" fill="${escapeHtml(s.color)}"/>`;
-                    }).join('');
-                    const legends = walletStats.map(s => `<span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300"><span class="w-2 h-2 rounded-full" style="background-color:${escapeHtml(s.color)}"></span>${escapeHtml(s.w.name)}</span>`).join('');
-                    multiEl.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2"><svg viewBox="0 0 ${mw} ${mh}" class="w-full h-32 overflow-visible">${paths}</svg><div class="flex flex-wrap gap-x-3 gap-y-1">${legends}</div></div>`;
-                }
+            const firstLabel = formatShortIndoDate(renderPts[0].date);
+            const midLabel = formatShortIndoDate(renderPts[Math.floor((renderPts.length - 1) / 2)].date);
+            const lastLabel = formatShortIndoDate(renderPts[renderPts.length - 1].date);
+            const svgContainer = document.getElementById('equity-svg-container');
+            if (svgContainer) {
+                svgContainer.innerHTML = `
+                    <svg id="equity-main-svg" viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+                        <defs>
+                            <linearGradient id="equityAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.28"/>
+                                <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.0"/>
+                            </linearGradient>
+                        </defs>
+                        ${gridSvg}
+                        <path d="${areaPath}" fill="url(#equityAreaGrad)"/>
+                        <path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line id="equity-cursor-line" x1="0" y1="${pT}" x2="0" y2="${pT + plotH}" stroke="${lineColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0"/>
+                        <circle id="equity-cursor-dot" cx="0" cy="0" r="5" fill="${lineColor}" stroke="#FFFFFF" stroke-width="2" opacity="0"/>
+                        <text x="${pL}" y="${h - 6}" fill="currentColor" class="text-slate-400" font-size="10" font-weight="500">${escapeHtml(firstLabel)}</text>
+                        <text x="${pL + plotW / 2}" y="${h - 6}" text-anchor="middle" fill="currentColor" class="text-slate-400" font-size="10" font-weight="500">${escapeHtml(midLabel)}</text>
+                        <text x="${pL + plotW}" y="${h - 6}" text-anchor="end" fill="currentColor" class="text-slate-400" font-size="10" font-weight="500">${escapeHtml(lastLabel)}</text>
+                    </svg>
+                `;
+                attachEquityChartEvents();
             }
-            document.getElementById('wallet-growth-list').innerHTML = walletStats.map(s => {
-                const isPos = s.delta >= 0, badgeColor = s.delta === 0 ? 'text-slate-500 bg-slate-200/70 dark:bg-slate-700/60' : (isPos ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/15' : 'text-red-500 bg-red-500/15');
-                const strokeColor = s.delta === 0 ? s.color : (isPos ? '#10B981' : '#EF4444'), ptsArr = s.series.length === 1 ? [s.series[0], s.series[0]] : s.series;
-                const minS = Math.min(...ptsArr), maxS = Math.max(...ptsArr), rangeS = Math.max(maxS - minS, 1), spW = 68, spH = 26;
-                const spPath = ptsArr.map((v, idx) => `${idx === 0 ? 'M' : 'L'} ${(2 + (idx / (ptsArr.length - 1)) * (spW - 4)).toFixed(1)} ${(minS === maxS ? spH / 2 : (spH - 3) - ((v - minS) / rangeS) * (spH - 6)).toFixed(1)}`).join(' ');
-                const changeText = appState.hideBalance ? '••••' : `${s.delta === 0 ? '' : (isPos ? '+' : '-')}${formatMoney(Math.abs(s.delta))} (${s.delta === 0 ? '0.00' : (isPos ? '+' : '') + s.pct.toFixed(2)}%)`;
-                return `<div onclick="openEditWalletModal('${escapeHtml(s.w.id)}')" class="p-3 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 hover:border-amber-500/60 flex items-center justify-between gap-2 transition cursor-pointer"><div class="flex items-center gap-2.5 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background-color:${escapeHtml(s.color)}"></span><div class="min-w-0"><p class="font-display font-bold text-xs text-slate-800 dark:text-slate-100 truncate">${escapeHtml(s.w.name)}</p><p class="text-[10px] text-slate-400 truncate">${escapeHtml(s.w.category)}</p></div></div><svg viewBox="0 0 ${spW} ${spH}" class="w-16 h-6 shrink-0 overflow-visible"><path d="${spPath}" fill="none" stroke="${escapeHtml(strokeColor)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-right shrink-0"><p class="font-display font-extrabold text-xs text-slate-900 dark:text-white">${formatMoney(s.curBal, true)}</p><span class="inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${badgeColor}">${changeText}</span></div></div>`;
-            }).join('') || '<p class="text-xs text-slate-400 text-center">Belum ada dompet.</p>';
-            document.getElementById('equity-points-count').textContent = `${appState.equityHistory.length} Titik`;
-            document.getElementById('equity-history-list').innerHTML = [...appState.equityHistory].reverse().map(item => `<div class="py-2.5 flex items-center justify-between gap-2"><div><p class="text-xs font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.note || 'Catatan Ekuitas')}</p><p class="text-[11px] text-slate-400">${escapeHtml(formatShortIndoDate(item.date))}</p></div><div class="flex items-center gap-2"><span class="font-display font-bold text-xs text-emerald-500">${formatMoney(item.value, true)}</span><button onclick="deleteEquityPoint('${escapeHtml(item.id)}')" class="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`).join('') || '<p class="py-4 text-xs text-slate-400 text-center">Belum ada riwayat titik grafik.</p>';
+
+            renderPeriodicGrowthChart();
+            renderWalletGrowthSection();
+            renderEquityHistoryList();
+        }
+        function renderWalletGrowthSection() {
+            const badge = document.getElementById('wallet-growth-badge');
+            const listEl = document.getElementById('wallet-growth-list');
+            const chartEl = document.getElementById('wallet-multiline-chart');
+            if (badge) badge.textContent = `${appState.wallets.length} Dompet`;
+            if (!listEl || !chartEl) return;
+            if (appState.wallets.length === 0) {
+                chartEl.innerHTML = '';
+                listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Belum ada kantong untuk ditampilkan.</p>';
+                return;
+            }
+            const total = getTotalWalletsBalance();
+            chartEl.innerHTML = `<div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-700/70 overflow-hidden flex gap-0.5">${appState.wallets.map((w, i) => {
+                const pct = total > 0 ? ((Number(w.balance) || 0) / total) * 100 : 0;
+                return `<div style="width:${pct}%;background-color:${escapeHtml(getWalletColor(w, i))};" class="h-full"></div>`;
+            }).join('')}</div>`;
+            listEl.innerHTML = appState.wallets.map((w, i) => {
+                const color = getWalletColor(w, i);
+                const bal = Number(w.balance) || 0;
+                const init = Number(w.initialBalance) || 0;
+                const diff = bal - init;
+                const pct = init > 0 ? (diff / init) * 100 : (bal > 0 ? 100 : 0);
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/60">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${escapeHtml(color)};"></span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${escapeHtml(w.name)}</p>
+                                <p class="text-[10px] text-slate-400 truncate">${escapeHtml(w.category)}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs font-display font-bold text-slate-900 dark:text-white">${formatMoney(bal, true)}</p>
+                            <p class="text-[10px] font-semibold ${diff >= 0 ? 'text-emerald-500' : 'text-red-500'}">${diff >= 0 ? '+' : ''}${pct.toFixed(1)}%</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function renderEquityHistoryList() {
+            const countEl = document.getElementById('equity-points-count');
+            const listEl = document.getElementById('equity-history-list');
+            const sorted = [...appState.equityHistory].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (countEl) countEl.textContent = `${sorted.length} Titik`;
+            if (!listEl) return;
+            if (sorted.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-5">Belum ada riwayat grafik ekuitas.</p>';
+                return;
+            }
+            listEl.innerHTML = sorted.map(pt => `
+                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(pt.note || 'Pembaruan Kantong')}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(formatShortIndoDate(pt.date))}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-display font-bold text-slate-900 dark:text-white">${formatMoney(pt.value, true)}</span>
+                        <button type="button" onclick="handleDeleteEquityPoint('${escapeHtml(pt.id)}')" title="Hapus Titik"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
         }
         function openAddSnapshotModal() {
-            document.getElementById('snapshot-date-input').value = new Date().toISOString().slice(0, 10);
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('snapshot-date-input').value = today;
             document.getElementById('snapshot-value-input').value = formatCurrencyNumber(getTotalWalletsBalance());
             document.getElementById('snapshot-note-input').value = '';
             openModal('modal-add-snapshot');
         }
         async function handleAddSnapshotSubmit(e) {
             e.preventDefault();
-            const dateStr = document.getElementById('snapshot-date-input').value, val = parseCurrencyInput(document.getElementById('snapshot-value-input').value), note = document.getElementById('snapshot-note-input').value.trim() || 'Catatan Manual';
-            const iso = new Date(`${dateStr}T${new Date().toTimeString().slice(0, 8)}`).toISOString();
-            const pt = await recordEquitySnapshot(note, iso, val); await upsertEquityToSupabase(pt);
-            saveState(); renderAll(); closeModal('modal-add-snapshot'); showToast('Titik grafik berhasil disimpan');
+            const dateVal = document.getElementById('snapshot-date-input').value;
+            const valueNum = parseCurrencyInput(document.getElementById('snapshot-value-input').value);
+            const note = document.getElementById('snapshot-note-input').value.trim() || 'Catatan Manual';
+            if (!dateVal) return;
+            const isoDate = new Date(dateVal + 'T12:00:00').toISOString();
+            const pt = await recordEquitySnapshot(note, isoDate, valueNum, buildWalletBreakdownSnapshot());
+            await upsertEquityToSupabase(pt);
+            saveState(); renderAll(); closeModal('modal-add-snapshot');
+            showToast('Titik grafik berhasil ditambahkan!');
         }
-        async function deleteEquityPoint(id) {
-            await deleteEquityFromSupabase(id); appState.equityHistory = appState.equityHistory.filter(p => p.id !== id);
-            saveState(); renderAll(); showToast('Titik grafik dihapus');
+        async function handleDeleteEquityPoint(id) {
+            await deleteEquityFromSupabase(id);
+            appState.equityHistory = appState.equityHistory.filter(p => p.id !== id);
+            saveState(); renderAll();
+            showToast('Titik riwayat dihapus');
         }
 
         /* =========================================================
-           8. INISIALISASI APLIKASI & LISTENER PASSWORD RECOVERY
+           8. INISIALISASI APLIKASI & AUTH LISTENER
         ========================================================== */
-        const INITIAL_URL_HASH = window.location.hash || '';
-        const INITIAL_URL_SEARCH = window.location.search || '';
-        let isPasswordRecoveryFlow = INITIAL_URL_HASH.includes('type=recovery') || INITIAL_URL_SEARCH.includes('type=recovery');
-
-        if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN')) {
-            supabaseClient.auth.onAuthStateChange((event, session) => {
-                if (event === 'PASSWORD_RECOVERY' && session && session.user) {
+        if (supabaseClient) {
+            supabaseClient.auth.onAuthStateChange((event) => {
+                if (event === 'PASSWORD_RECOVERY') {
                     isPasswordRecoveryFlow = true;
                     openModal('modal-set-new-password');
                     if (window.lucide) lucide.createIcons();
@@ -2245,27 +2326,19 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            updateAuthGateVisibility();
-            renderAll();
-
-            if (isPasswordRecoveryFlow) {
-                openModal('modal-set-new-password');
-                if (window.lucide) lucide.createIcons();
-            }
-
+            applyTheme();
             await loadGlobalAppSettings();
-
-            if (supabaseClient && !SUPABASE_URL.includes('GANTI_DENGAN') && !isGuestMode()) {
+            if (supabaseClient && !isGuestMode()) {
                 const { data } = await supabaseClient.auth.getSession();
                 if (data && data.session && data.session.user) {
-                    if (isPasswordRecoveryFlow) {
-                        openModal('modal-set-new-password');
-                        if (window.lucide) lucide.createIcons();
-                    } else {
-                        await bootstrapSupabaseSession(data.session.user);
-                    }
+                    await bootstrapSupabaseSession(data.session.user);
+                } else {
+                    saveAuthSession(null);
                 }
             }
+            updateAuthGateVisibility();
+            renderAll();
+            if (window.lucide) lucide.createIcons();
         });
     </script>
 </body>
