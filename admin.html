@@ -280,24 +280,30 @@
         </div>
     </div>
 
-    <!-- Modal Konfirmasi Hapus User -->
+    <!-- Modal Konfirmasi Hapus User (Dengan Konfirmasi Ketik Ulang Email) -->
     <div id="modal-delete-user" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center space-y-4">
             <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-400 flex items-center justify-center mx-auto">
                 <i data-lucide="trash-2" class="w-5 h-5"></i>
             </div>
             <div>
-                <h3 class="font-display font-bold text-sm text-white">Hapus User?</h3>
+                <h3 class="font-display font-bold text-sm text-white">Hapus User Permanen?</h3>
                 <p id="delete-user-label" class="text-xs text-slate-400 mt-1">Semua data user akan terhapus.</p>
             </div>
+            <div class="text-left space-y-1.5">
+                <label class="block text-[11px] text-slate-400">Ketik ulang email user untuk konfirmasi:</label>
+                <input type="text" id="delete-confirm-email-input" oninput="validateDeleteConfirmation()" placeholder="email@user.com"
+                       class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-red-500">
+            </div>
             <input type="hidden" id="delete-user-id">
+            <input type="hidden" id="delete-user-expected-email">
             <div class="flex gap-2">
                 <button type="button" onclick="closeDeleteUserModal()"
                         class="flex-1 py-2 rounded-lg bg-slate-800 text-slate-300 font-medium text-xs cursor-pointer">
                     Batal
                 </button>
-                <button type="button" onclick="confirmDeleteUser()"
-                        class="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-xs cursor-pointer">
+                <button type="button" id="btn-confirm-delete-user" onclick="confirmDeleteUser()" disabled
+                        class="flex-1 py-2 rounded-lg bg-red-600/40 text-red-200/50 font-medium text-xs cursor-not-allowed transition">
                     Hapus
                 </button>
             </div>
@@ -325,6 +331,17 @@
 
         let allUsers = [];
         let activeFilter = 'all';
+
+        // Helper keamanan untuk mencegah XSS saat menyisipkan teks ke innerHTML
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
 
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -393,6 +410,22 @@
         }
 
         async function enterAdminDashboard(user) {
+            if (!supabaseClient) return;
+            // Verifikasi akses admin di server sebelum menampilkan dashboard
+            const { error: authCheckError } = await supabaseClient.rpc('admin_list_users');
+            if (authCheckError) {
+                await supabaseClient.auth.signOut().catch(() => {});
+                const errEl = document.getElementById('admin-login-error');
+                if (errEl) {
+                    errEl.textContent = 'Akses ditolak: Akun ini tidak memiliki hak akses admin.';
+                    errEl.classList.remove('hidden');
+                }
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('admin-login-screen').classList.remove('hidden');
+                showToast('Akses admin ditolak', 'error');
+                return;
+            }
+
             document.getElementById('admin-current-email').textContent = user.email;
             document.getElementById('admin-login-screen').classList.add('hidden');
             document.getElementById('admin-dashboard').classList.remove('hidden');
@@ -415,7 +448,7 @@
                 console.error(err);
                 tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-red-400">
                     <p class="font-semibold mb-1">Akses Ditolak / Fungsi Admin Belum Terpasang</p>
-                    <p class="text-[11px] text-slate-400">${err.message}</p>
+                    <p class="text-[11px] text-slate-400">${escapeHtml(err.message)}</p>
                 </td></tr>`;
                 showToast('Gagal memuat daftar user', 'error');
             }
@@ -459,23 +492,26 @@
             tbody.innerHTML = filtered.map(u => {
                 const isPro = u.plan === 'pro_lifetime';
                 const nextPlan = isPro ? 'free' : 'pro_lifetime';
-                const safeEmail = (u.email || '').replace(/'/g, '');
+                const safeUserId = escapeHtml(u.user_id || '');
+                const safeName = escapeHtml(u.full_name || '-');
+                const safeEmail = escapeHtml(u.email || '-');
+                const rawEmailAttr = encodeURIComponent(u.email || '');
                 const badge = isPro
                     ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold text-[10px]">Pro</span>'
                     : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold text-[10px]">Free</span>';
                 const actionBtn = isPro
-                    ? `<button onclick="toggleUserPlan('${u.user_id}', '${nextPlan}', '${safeEmail}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[11px] font-medium transition cursor-pointer">Jadikan Free</button>`
-                    : `<button onclick="toggleUserPlan('${u.user_id}', '${nextPlan}', '${safeEmail}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px] transition cursor-pointer">Jadikan Pro</button>`;
-                const deleteBtn = `<button onclick="openDeleteUserModal('${u.user_id}', '${safeEmail}')" title="Hapus User" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
+                    ? `<button onclick="toggleUserPlan('${safeUserId}', '${nextPlan}', decodeURIComponent('${rawEmailAttr}'))" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-400 text-[11px] font-medium transition cursor-pointer">Jadikan Free</button>`
+                    : `<button onclick="toggleUserPlan('${safeUserId}', '${nextPlan}', decodeURIComponent('${rawEmailAttr}'))" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px] transition cursor-pointer">Jadikan Pro</button>`;
+                const deleteBtn = `<button onclick="openDeleteUserModal('${safeUserId}', decodeURIComponent('${rawEmailAttr}'))" title="Hapus User" class="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`;
 
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="px-4 py-3">
-                            <p class="font-semibold text-white">${u.full_name || '-'}</p>
-                            <p class="text-[11px] text-slate-400 font-mono">${u.email || '-'}</p>
+                            <p class="font-semibold text-white">${safeName}</p>
+                            <p class="text-[11px] text-slate-400 font-mono">${safeEmail}</p>
                         </td>
-                        <td class="px-4 py-3 text-slate-300">${u.wallet_count ?? 0}</td>
-                        <td class="px-4 py-3 text-slate-400">${formatDate(u.created_at)}</td>
+                        <td class="px-4 py-3 text-slate-300">${Number(u.wallet_count ?? 0)}</td>
+                        <td class="px-4 py-3 text-slate-400">${escapeHtml(formatDate(u.created_at))}</td>
                         <td class="px-4 py-3">${badge}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex items-center gap-1.5 justify-end">
@@ -513,10 +549,24 @@
 
         function openDeleteUserModal(userId, email) {
             document.getElementById('delete-user-id').value = userId;
+            document.getElementById('delete-user-expected-email').value = email || '';
+            document.getElementById('delete-confirm-email-input').value = '';
             document.getElementById('delete-user-label').textContent = `Hapus permanen akun ${email}?`;
+            validateDeleteConfirmation();
             const m = document.getElementById('modal-delete-user');
             m.classList.remove('hidden');
             m.classList.add('flex');
+        }
+
+        function validateDeleteConfirmation() {
+            const expected = (document.getElementById('delete-user-expected-email').value || '').trim().toLowerCase();
+            const typed = (document.getElementById('delete-confirm-email-input').value || '').trim().toLowerCase();
+            const btn = document.getElementById('btn-confirm-delete-user');
+            const isMatch = expected.length > 0 && typed === expected;
+            btn.disabled = !isMatch;
+            btn.className = isMatch
+                ? 'flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-xs cursor-pointer transition'
+                : 'flex-1 py-2 rounded-lg bg-red-600/40 text-red-200/50 font-medium text-xs cursor-not-allowed transition';
         }
 
         function closeDeleteUserModal() {
@@ -527,7 +577,12 @@
 
         async function confirmDeleteUser() {
             const userId = document.getElementById('delete-user-id').value;
-            if (!supabaseClient || !userId) return;
+            const expected = (document.getElementById('delete-user-expected-email').value || '').trim().toLowerCase();
+            const typed = (document.getElementById('delete-confirm-email-input').value || '').trim().toLowerCase();
+            if (!supabaseClient || !userId || !expected || typed !== expected) {
+                showToast('Konfirmasi email tidak cocok.', 'error');
+                return;
+            }
             try {
                 const { error } = await supabaseClient.rpc('admin_delete_user', { target_user_id: userId });
                 if (error) throw error;

@@ -1225,7 +1225,6 @@
             return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[1][0]).toUpperCase();
         }
 
-        // FIX: Fungsi switchAuthMode yang sebelumnya hilang menyebabkan registrasi tidak bisa digunakan
         function switchAuthMode(mode) {
             authMode = mode === 'register' ? 'register' : 'login';
             const isRegister = authMode === 'register';
@@ -1606,8 +1605,23 @@
         async function deleteEquityFromSupabase(id) { if (!authSession || isGuestMode() || !supabaseClient) return; await supabaseClient.from('equity_history').delete().eq('id', id); }
 
         /* =========================================================
-           4. STORAGE & FORMATTER
+           4. STORAGE, KEAMANAN (XSS) & FORMATTER
         ========================================================== */
+        // Helper keamanan untuk mencegah XSS saat menyisipkan teks dinamis ke innerHTML
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        function isSafeImageUrl(url) {
+            const trimmed = String(url || '').trim();
+            if (!trimmed) return false;
+            return /^https?:\/\//i.test(trimmed) || /^[a-zA-Z0-9._\-\/]+$/.test(trimmed);
+        }
         function getActiveStorageKey() { return isGuestMode() ? GUEST_STORAGE_KEY : STORAGE_KEY; }
         function loadState() {
             try {
@@ -1671,7 +1685,6 @@
         /* =========================================================
            5. TEMA, NAVIGASI, MODAL & TOAST
         ========================================================== */
-        // FIX: Sinkronkan color-scheme & meta theme-color agar Android tidak salah merender mode gelap/terang
         function applyTheme() {
             const isDark = Boolean(appState.darkMode);
             document.documentElement.classList.toggle('dark', isDark);
@@ -1723,7 +1736,7 @@
             if (modal && verEl && titleEl && notesEl) {
                 verEl.textContent = ver; titleEl.textContent = title;
                 const lines = String(data.release_notes || '').split('\n').map(l => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
-                notesEl.innerHTML = lines.length > 0 ? lines.map(l => `<li>${l}</li>`).join('') : `<li>${title}</li>`;
+                notesEl.innerHTML = lines.length > 0 ? lines.map(l => `<li>${escapeHtml(l)}</li>`).join('') : `<li>${escapeHtml(title)}</li>`;
                 modal.classList.remove('hidden'); modal.classList.add('flex');
                 if (window.lucide) lucide.createIcons();
             }
@@ -1744,7 +1757,7 @@
                 if (priceEl) priceEl.textContent = priceText;
                 if (qrisPriceEl) qrisPriceEl.textContent = priceText;
                 const qrisImg = document.getElementById('upgrade-modal-qris-img');
-                if (qrisImg && data.qris_image_url) qrisImg.src = data.qris_image_url.trim();
+                if (qrisImg && data.qris_image_url && isSafeImageUrl(data.qris_image_url)) qrisImg.src = data.qris_image_url.trim();
                 const verText = (data.app_version || 'v1.0.0').trim();
                 const settingsVerEl = document.getElementById('settings-app-version');
                 const aboutVerEl = document.getElementById('about-app-version');
@@ -1842,7 +1855,7 @@
             const bar = document.getElementById('edit-preview-bar'), box = document.getElementById('edit-preview-icon-box');
             bar.style.backgroundColor = selectedEditColor; box.style.backgroundColor = hexToRgba(selectedEditColor, 0.16);
             box.style.border = `1px solid ${hexToRgba(selectedEditColor, 0.35)}`; box.style.color = selectedEditColor;
-            box.innerHTML = `<i data-lucide="${selectedEditIcon}" class="w-5 h-5"></i>`;
+            box.innerHTML = `<i data-lucide="${escapeHtml(selectedEditIcon)}" class="w-5 h-5"></i>`;
             document.getElementById('edit-preview-name').textContent = document.getElementById('edit-wallet-name').value.trim() || 'Nama Dompet';
             document.getElementById('edit-preview-sub').textContent = document.getElementById('edit-wallet-note').value.trim() || document.getElementById('edit-wallet-category').value;
             if (window.lucide) lucide.createIcons();
@@ -1893,7 +1906,7 @@
             pendingWalletReview = { walletId, category, name, oldBalance, newBalance: balance, diff, diffPct, note, color: selectedEditColor, icon: selectedEditIcon };
             const iconBox = document.getElementById('review-wallet-icon-box');
             iconBox.style.backgroundColor = hexToRgba(selectedEditColor, 0.16); iconBox.style.border = `1px solid ${hexToRgba(selectedEditColor, 0.35)}`; iconBox.style.color = selectedEditColor;
-            iconBox.innerHTML = `<i data-lucide="${selectedEditIcon}" class="w-5 h-5"></i>`;
+            iconBox.innerHTML = `<i data-lucide="${escapeHtml(selectedEditIcon)}" class="w-5 h-5"></i>`;
             document.getElementById('review-wallet-name').textContent = name;
             document.getElementById('review-wallet-meta').textContent = `${category}${note ? ' • ' + note : ''}`;
             document.getElementById('review-old-balance').textContent = formatMoney(oldBalance);
@@ -1959,8 +1972,8 @@
             const sorted = [...appState.wallets].map((w, i) => ({ ...w, balanceNum: Number(w.balance) || 0, color: getWalletColor(w, i) })).sort((a, b) => b.balanceNum - a.balanceNum);
             document.getElementById('breakdown-updated-time').textContent = formatIndonesianUpdatedDate();
             document.getElementById('breakdown-total-value').textContent = formatMoney(totalAll);
-            document.getElementById('breakdown-progress-bar').innerHTML = totalAll <= 0 ? '<div class="bg-amber-400 h-full w-full"></div>' : sorted.map(w => `<div style="width:${(w.balanceNum / totalAll) * 100}%;background-color:${w.color};" class="h-full"></div>`).join('');
-            document.getElementById('breakdown-groups-container').innerHTML = sorted.length === 0 ? '<p class="text-xs text-slate-400 text-center">Belum ada kantong.</p>' : sorted.map(w => `<div class="flex items-center justify-between text-xs"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background-color:${w.color}"></span><span class="text-slate-700 dark:text-slate-200">${w.name} (${totalAll > 0 ? ((w.balanceNum / totalAll) * 100).toFixed(1) : 0}%)</span></div><span class="font-bold text-slate-900 dark:text-white">${formatMoney(w.balanceNum)}</span></div>`).join('');
+            document.getElementById('breakdown-progress-bar').innerHTML = totalAll <= 0 ? '<div class="bg-amber-400 h-full w-full"></div>' : sorted.map(w => `<div style="width:${(w.balanceNum / totalAll) * 100}%;background-color:${escapeHtml(w.color)};" class="h-full"></div>`).join('');
+            document.getElementById('breakdown-groups-container').innerHTML = sorted.length === 0 ? '<p class="text-xs text-slate-400 text-center">Belum ada kantong.</p>' : sorted.map(w => `<div class="flex items-center justify-between text-xs"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background-color:${escapeHtml(w.color)}"></span><span class="text-slate-700 dark:text-slate-200">${escapeHtml(w.name)} (${totalAll > 0 ? ((w.balanceNum / totalAll) * 100).toFixed(1) : 0}%)</span></div><span class="font-bold text-slate-900 dark:text-white">${formatMoney(w.balanceNum)}</span></div>`).join('');
             openModal('modal-asset-breakdown');
         }
         async function recordEquitySnapshot(note, customDateIso = null, customValue = null, customBreakdown = null) {
@@ -1991,7 +2004,7 @@
             renderAllocationChart(total);
             const cards = appState.wallets.map((w, idx) => {
                 const color = getWalletColor(w, idx), icon = getWalletIconName(w);
-                return `<div onclick="openEditWalletModal('${w.id}')" class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 hover:border-amber-500 rounded-[22px] p-4 shadow-card flex flex-col justify-between min-h-[164px] relative overflow-hidden transition cursor-pointer group"><span class="absolute top-0 left-0 right-0 h-1" style="background-color:${color};"></span><div class="flex items-start justify-between pt-0.5"><div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background-color:${hexToRgba(color, 0.14)};color:${color};border:1px solid ${hexToRgba(color, 0.28)};"><i data-lucide="${icon}" class="w-5 h-5"></i></div><span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-700/70 text-slate-500 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center transition"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></span></div><div class="mt-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md inline-block mb-1" style="background-color:${hexToRgba(color, 0.12)};color:${color};">${w.category}</span><h4 class="font-display font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">${w.name}</h4><p class="font-display font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5 truncate">${formatMoney(w.balance, true)}</p><span class="text-[10px] text-slate-500 dark:text-slate-400 truncate block mt-0.5">${w.lastNote || w.category}</span></div></div>`;
+                return `<div onclick="openEditWalletModal('${escapeHtml(w.id)}')" class="bg-white dark:bg-slate-800/95 border border-slate-300/85 dark:border-slate-700/80 hover:border-amber-500 rounded-[22px] p-4 shadow-card flex flex-col justify-between min-h-[164px] relative overflow-hidden transition cursor-pointer group"><span class="absolute top-0 left-0 right-0 h-1" style="background-color:${escapeHtml(color)};"></span><div class="flex items-start justify-between pt-0.5"><div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background-color:${hexToRgba(color, 0.14)};color:${escapeHtml(color)};border:1px solid ${hexToRgba(color, 0.28)};"><i data-lucide="${escapeHtml(icon)}" class="w-5 h-5"></i></div><span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-700/70 text-slate-500 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center transition"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></span></div><div class="mt-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md inline-block mb-1" style="background-color:${hexToRgba(color, 0.12)};color:${escapeHtml(color)};">${escapeHtml(w.category)}</span><h4 class="font-display font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100 truncate">${escapeHtml(w.name)}</h4><p class="font-display font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-0.5 truncate">${formatMoney(w.balance, true)}</p><span class="text-[10px] text-slate-500 dark:text-slate-400 truncate block mt-0.5">${escapeHtml(w.lastNote || w.category)}</span></div></div>`;
             }).join('');
             const isLimitReached = appState.wallets.length >= getMaxWalletsAllowed();
             const addBtn = `<button onclick="openNewWalletModal()" class="min-h-[164px] rounded-[22px] p-4 ${isLimitReached ? 'bg-slate-100 dark:bg-slate-900/60 border-2 border-dashed border-amber-500/50' : 'bg-amber-50/90 dark:bg-amber-950/35 border-2 border-dashed border-amber-400/80'} shadow-card flex flex-col items-center justify-center gap-2 transition cursor-pointer"><div class="w-11 h-11 rounded-2xl ${isLimitReached ? 'bg-amber-500/20 text-amber-500' : 'bg-amber-400 text-slate-900'} flex items-center justify-center"><i data-lucide="${isLimitReached ? 'crown' : 'plus'}" class="w-5 h-5"></i></div><span class="font-display font-bold text-xs sm:text-sm text-slate-900 dark:text-amber-200">${isLimitReached ? `Upgrade Pro (Maks ${getMaxWalletsAllowed()})` : 'Tambah Kantong'}</span></button>`;
@@ -2010,10 +2023,10 @@
                 return;
             }
             const sorted = [...wallets].map((w, i) => ({ ...w, bal: Number(w.balance) || 0, pct: ((Number(w.balance) || 0) / total) * 100, color: getWalletColor(w, i) })).sort((a, b) => b.bal - a.bal);
-            segBar.innerHTML = sorted.map(w => `<div style="width:${w.pct}%;background-color:${w.color};" class="h-full"></div>`).join('');
+            segBar.innerHTML = sorted.map(w => `<div style="width:${w.pct}%;background-color:${escapeHtml(w.color)};" class="h-full"></div>`).join('');
             const circ = 2 * Math.PI * 46; let cum = 0;
-            donut.innerHTML = `<svg viewBox="0 0 120 120" class="w-full h-full -rotate-90"><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="14" class="text-slate-100 dark:text-slate-700/50"></circle>${sorted.map(w => { const len = (w.pct / 100) * circ; const off = -((cum / 100) * circ); cum += w.pct; return `<circle cx="60" cy="60" r="46" fill="none" stroke="${w.color}" stroke-width="14" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${off}"></circle>`; }).join('')}</svg><div class="absolute inset-0 flex flex-col items-center justify-center text-center"><span class="font-display font-extrabold text-[11px] text-slate-800 dark:text-white">Total</span><span class="text-[9px] text-slate-400">${sorted.length} Kantong</span></div>`;
-            list.innerHTML = sorted.map(w => `<div onclick="openEditWalletModal('${w.id}')" class="cursor-pointer"><div class="flex items-center justify-between text-xs mb-1 gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${w.color};"></span><span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${w.name}</span></div><div class="flex items-center gap-2 shrink-0"><span class="text-[11px] text-slate-400">${formatMoney(w.bal, true)}</span><span class="font-bold text-slate-900 dark:text-white">${w.pct.toFixed(1)}%</span></div></div><div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700/70 overflow-hidden"><div style="width:${w.pct}%;background-color:${w.color};" class="h-full rounded-full"></div></div></div>`).join('');
+            donut.innerHTML = `<svg viewBox="0 0 120 120" class="w-full h-full -rotate-90"><circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="14" class="text-slate-100 dark:text-slate-700/50"></circle>${sorted.map(w => { const len = (w.pct / 100) * circ; const off = -((cum / 100) * circ); cum += w.pct; return `<circle cx="60" cy="60" r="46" fill="none" stroke="${escapeHtml(w.color)}" stroke-width="14" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${off}"></circle>`; }).join('')}</svg><div class="absolute inset-0 flex flex-col items-center justify-center text-center"><span class="font-display font-extrabold text-[11px] text-slate-800 dark:text-white">Total</span><span class="text-[9px] text-slate-400">${sorted.length} Kantong</span></div>`;
+            list.innerHTML = sorted.map(w => `<div onclick="openEditWalletModal('${escapeHtml(w.id)}')" class="cursor-pointer"><div class="flex items-center justify-between text-xs mb-1 gap-2"><div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${escapeHtml(w.color)};"></span><span class="font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(w.name)}</span></div><div class="flex items-center gap-2 shrink-0"><span class="text-[11px] text-slate-400">${formatMoney(w.bal, true)}</span><span class="font-bold text-slate-900 dark:text-white">${w.pct.toFixed(1)}%</span></div></div><div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700/70 overflow-hidden"><div style="width:${w.pct}%;background-color:${escapeHtml(w.color)};" class="h-full rounded-full"></div></div></div>`).join('');
         }
         function setPortfolioRange(r) {
             portfolioRange = r;
@@ -2068,7 +2081,7 @@
         }
         function renderPeriodicGrowthChart() {
             const series = computePeriodicSeries(periodicChartMode), maxVal = Math.max(...series.map(s => s.value), 1);
-            document.getElementById('periodic-growth-chart-container').innerHTML = `<div class="flex items-end justify-between gap-2 pt-2 px-1 border-b border-slate-100 dark:border-slate-700/60 pb-2">${series.map((s, i) => `<div class="flex-1 flex flex-col items-center gap-1.5 min-w-0"><span class="text-[10px] font-bold ${!s.hasPrev ? 'text-slate-400' : (s.delta >= 0 ? 'text-emerald-500' : 'text-red-500')}">${!s.hasPrev ? 'Awal' : `${s.delta >= 0 ? '+' : ''}${s.pct.toFixed(1)}%`}</span><div class="w-full h-24 flex items-end justify-center px-1"><div style="height:${Math.max(12, Math.round((s.value / maxVal) * 100))}%" class="w-full max-w-[38px] rounded-t-xl ${i === series.length - 1 ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}"></div></div><p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${s.label}</p></div>`).join('')}</div>`;
+            document.getElementById('periodic-growth-chart-container').innerHTML = `<div class="flex items-end justify-between gap-2 pt-2 px-1 border-b border-slate-100 dark:border-slate-700/60 pb-2">${series.map((s, i) => `<div class="flex-1 flex flex-col items-center gap-1.5 min-w-0"><span class="text-[10px] font-bold ${!s.hasPrev ? 'text-slate-400' : (s.delta >= 0 ? 'text-emerald-500' : 'text-red-500')}">${!s.hasPrev ? 'Awal' : `${s.delta >= 0 ? '+' : ''}${s.pct.toFixed(1)}%`}</span><div class="w-full h-24 flex items-end justify-center px-1"><div style="height:${Math.max(12, Math.round((s.value / maxVal) * 100))}%" class="w-full max-w-[38px] rounded-t-xl ${i === series.length - 1 ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'}"></div></div><p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${escapeHtml(s.label)}</p></div>`).join('')}</div>`;
         }
         function updateChartScrub(clientX) {
             const svgEl = document.getElementById('equity-main-svg'); if (!svgEl || !currentChartCoords.length) return;
@@ -2078,7 +2091,7 @@
             const cursorLine = document.getElementById('equity-cursor-line'), cursorDot = document.getElementById('equity-cursor-dot'), tooltip = document.getElementById('equity-chart-tooltip');
             if (cursorLine) { cursorLine.setAttribute('x1', nearest.x.toFixed(1)); cursorLine.setAttribute('x2', nearest.x.toFixed(1)); cursorLine.setAttribute('opacity', '1'); }
             if (cursorDot) { cursorDot.setAttribute('cx', nearest.x.toFixed(1)); cursorDot.setAttribute('cy', nearest.y.toFixed(1)); cursorDot.setAttribute('opacity', '1'); }
-            if (tooltip) { tooltip.innerHTML = `<div class="text-[10px] text-slate-300 font-normal">${formatShortIndoDate(nearest.pt.date)}</div><div class="font-display font-bold text-xs text-white">${appState.hideBalance ? 'Rp ••••••••' : formatMoney(nearest.pt.value)}</div>`; tooltip.classList.remove('hidden'); }
+            if (tooltip) { tooltip.innerHTML = `<div class="text-[10px] text-slate-300 font-normal">${escapeHtml(formatShortIndoDate(nearest.pt.date))}</div><div class="font-display font-bold text-xs text-white">${appState.hideBalance ? 'Rp ••••••••' : formatMoney(nearest.pt.value)}</div>`; tooltip.classList.remove('hidden'); }
         }
         function clearChartScrub() {
             const cursorLine = document.getElementById('equity-cursor-line'), cursorDot = document.getElementById('equity-cursor-dot'), tooltip = document.getElementById('equity-chart-tooltip');
@@ -2101,7 +2114,7 @@
             const firstVal = Number(renderPts[0].value) || 0, diff = total - firstVal, pct = firstVal > 0 ? (diff / firstVal) * 100 : (total > 0 ? 100 : 0), isPositive = diff >= 0;
             const deltaEl = document.getElementById('portfolio-delta-badge');
             deltaEl.className = `inline-flex items-center gap-1.5 mt-2 text-xs font-semibold ${isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`;
-            deltaEl.innerHTML = `<span>${isPositive ? '+' : '-'}${formatMoney(Math.abs(diff), true)} (${isPositive ? '+' : ''}${pct.toFixed(2)}%)</span> <span class="text-slate-400 font-normal">periode ${portfolioRange}</span>`;
+            deltaEl.innerHTML = `<span>${isPositive ? '+' : '-'}${formatMoney(Math.abs(diff), true)} (${isPositive ? '+' : ''}${pct.toFixed(2)}%)</span> <span class="text-slate-400 font-normal">periode ${escapeHtml(portfolioRange)}</span>`;
             const w = 500, h = 220, pL = 18, pR = 56, pT = 22, pB = 28, plotW = w - pL - pR, plotH = h - pT - pB;
             const vals = renderPts.map(p => Number(p.value) || 0), minRaw = Math.min(...vals), maxRaw = Math.max(...vals), span = Math.max(maxRaw - minRaw, maxRaw * 0.1, 1);
             const minV = Math.max(0, minRaw - span * 0.18), maxV = maxRaw + span * 0.18, vRange = Math.max(maxV - minV, 1);
@@ -2164,9 +2177,9 @@
                     const paths = walletStats.map(s => {
                         const ptsArr = s.series.length === 1 ? [s.series[0], s.series[0]] : s.series;
                         const d = ptsArr.map((v, idx) => `${idx === 0 ? 'M' : 'L'} ${(mpL + (idx / (ptsArr.length - 1)) * mPlotW).toFixed(1)} ${(mpT + mPlotH - (v / maxAll) * mPlotH).toFixed(1)}`).join(' ');
-                        return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${(mpL + mPlotW).toFixed(1)}" cy="${(mpT + mPlotH - (ptsArr[ptsArr.length - 1] / maxAll) * mPlotH).toFixed(1)}" r="3.2" fill="${s.color}"/>`;
+                        return `<path d="${d}" fill="none" stroke="${escapeHtml(s.color)}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${(mpL + mPlotW).toFixed(1)}" cy="${(mpT + mPlotH - (ptsArr[ptsArr.length - 1] / maxAll) * mPlotH).toFixed(1)}" r="3.2" fill="${escapeHtml(s.color)}"/>`;
                     }).join('');
-                    const legends = walletStats.map(s => `<span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300"><span class="w-2 h-2 rounded-full" style="background-color:${s.color}"></span>${s.w.name}</span>`).join('');
+                    const legends = walletStats.map(s => `<span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300"><span class="w-2 h-2 rounded-full" style="background-color:${escapeHtml(s.color)}"></span>${escapeHtml(s.w.name)}</span>`).join('');
                     multiEl.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2"><svg viewBox="0 0 ${mw} ${mh}" class="w-full h-32 overflow-visible">${paths}</svg><div class="flex flex-wrap gap-x-3 gap-y-1">${legends}</div></div>`;
                 }
             }
@@ -2176,10 +2189,10 @@
                 const minS = Math.min(...ptsArr), maxS = Math.max(...ptsArr), rangeS = Math.max(maxS - minS, 1), spW = 68, spH = 26;
                 const spPath = ptsArr.map((v, idx) => `${idx === 0 ? 'M' : 'L'} ${(2 + (idx / (ptsArr.length - 1)) * (spW - 4)).toFixed(1)} ${(minS === maxS ? spH / 2 : (spH - 3) - ((v - minS) / rangeS) * (spH - 6)).toFixed(1)}`).join(' ');
                 const changeText = appState.hideBalance ? '••••' : `${s.delta === 0 ? '' : (isPos ? '+' : '-')}${formatMoney(Math.abs(s.delta))} (${s.delta === 0 ? '0.00' : (isPos ? '+' : '') + s.pct.toFixed(2)}%)`;
-                return `<div onclick="openEditWalletModal('${s.w.id}')" class="p-3 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 hover:border-amber-500/60 flex items-center justify-between gap-2 transition cursor-pointer"><div class="flex items-center gap-2.5 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background-color:${s.color}"></span><div class="min-w-0"><p class="font-display font-bold text-xs text-slate-800 dark:text-slate-100 truncate">${s.w.name}</p><p class="text-[10px] text-slate-400 truncate">${s.w.category}</p></div></div><svg viewBox="0 0 ${spW} ${spH}" class="w-16 h-6 shrink-0 overflow-visible"><path d="${spPath}" fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-right shrink-0"><p class="font-display font-extrabold text-xs text-slate-900 dark:text-white">${formatMoney(s.curBal, true)}</p><span class="inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${badgeColor}">${changeText}</span></div></div>`;
+                return `<div onclick="openEditWalletModal('${escapeHtml(s.w.id)}')" class="p-3 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/70 hover:border-amber-500/60 flex items-center justify-between gap-2 transition cursor-pointer"><div class="flex items-center gap-2.5 min-w-0"><span class="w-3 h-3 rounded-full shrink-0" style="background-color:${escapeHtml(s.color)}"></span><div class="min-w-0"><p class="font-display font-bold text-xs text-slate-800 dark:text-slate-100 truncate">${escapeHtml(s.w.name)}</p><p class="text-[10px] text-slate-400 truncate">${escapeHtml(s.w.category)}</p></div></div><svg viewBox="0 0 ${spW} ${spH}" class="w-16 h-6 shrink-0 overflow-visible"><path d="${spPath}" fill="none" stroke="${escapeHtml(strokeColor)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="text-right shrink-0"><p class="font-display font-extrabold text-xs text-slate-900 dark:text-white">${formatMoney(s.curBal, true)}</p><span class="inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${badgeColor}">${changeText}</span></div></div>`;
             }).join('') || '<p class="text-xs text-slate-400 text-center">Belum ada dompet.</p>';
             document.getElementById('equity-points-count').textContent = `${appState.equityHistory.length} Titik`;
-            document.getElementById('equity-history-list').innerHTML = [...appState.equityHistory].reverse().map(item => `<div class="py-2.5 flex items-center justify-between gap-2"><div><p class="text-xs font-semibold text-slate-800 dark:text-slate-100">${item.note || 'Catatan Ekuitas'}</p><p class="text-[11px] text-slate-400">${formatShortIndoDate(item.date)}</p></div><div class="flex items-center gap-2"><span class="font-display font-bold text-xs text-emerald-500">${formatMoney(item.value, true)}</span><button onclick="deleteEquityPoint('${item.id}')" class="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`).join('') || '<p class="py-4 text-xs text-slate-400 text-center">Belum ada riwayat titik grafik.</p>';
+            document.getElementById('equity-history-list').innerHTML = [...appState.equityHistory].reverse().map(item => `<div class="py-2.5 flex items-center justify-between gap-2"><div><p class="text-xs font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(item.note || 'Catatan Ekuitas')}</p><p class="text-[11px] text-slate-400">${escapeHtml(formatShortIndoDate(item.date))}</p></div><div class="flex items-center gap-2"><span class="font-display font-bold text-xs text-emerald-500">${formatMoney(item.value, true)}</span><button onclick="deleteEquityPoint('${escapeHtml(item.id)}')" class="p-1.5 text-slate-400 hover:text-red-500 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`).join('') || '<p class="py-4 text-xs text-slate-400 text-center">Belum ada riwayat titik grafik.</p>';
         }
         function openAddSnapshotModal() {
             document.getElementById('snapshot-date-input').value = new Date().toISOString().slice(0, 10);
@@ -2202,7 +2215,6 @@
         /* =========================================================
            8. INISIALISASI APLIKASI & LISTENER PASSWORD RECOVERY
         ========================================================== */
-        // Tangkap hash recovery SEBELUM Supabase SDK memproses & membersihkan URL
         const INITIAL_URL_HASH = window.location.hash || '';
         const INITIAL_URL_SEARCH = window.location.search || '';
         let isPasswordRecoveryFlow = INITIAL_URL_HASH.includes('type=recovery') || INITIAL_URL_SEARCH.includes('type=recovery');
