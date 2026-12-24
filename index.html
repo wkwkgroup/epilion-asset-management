@@ -362,6 +362,16 @@
                     </div>
                 </section>
 
+                <!-- BARIS AKSI CEPAT: PINDAH UANG -->
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <h2 class="font-display font-bold text-sm text-slate-800 dark:text-slate-100">Daftar Kantong</h2>
+                    <button type="button" onclick="openTransferModal()"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25 font-semibold text-xs transition cursor-pointer shrink-0">
+                        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                        <span>Pindah Uang</span>
+                    </button>
+                </div>
+
                 <section>
                     <div id="wallets-grid" class="grid grid-cols-2 gap-3.5"></div>
                 </section>
@@ -648,7 +658,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Tambah Dompet Baru</h3>
-                    <p class="text-xs text-slate-400">Atur kategori, saldo, warna, dan ikon dompet Anda</p>
+                    <p class="text-xs text-slate-400">Atur kategori, saldo (boleh 0), warna, dan ikon dompet</p>
                 </div>
                 <button onclick="closeModal('modal-new-wallet')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
@@ -669,10 +679,10 @@
                     <input type="text" id="wallet-name-input" required placeholder="Contoh: Uang Cash, Dana Darurat, Deposito BCA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-brand-primary">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Saldo Awal (IDR / Rp)</label>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Saldo Awal (IDR / Rp) <span class="text-slate-400 font-normal">• Opsional, boleh 0</span></label>
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                        <input type="text" inputmode="numeric" id="wallet-initial-input" oninput="formatCurrencyInputField(this)" required placeholder="0" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base font-bold tabular-nums focus:outline-none focus:border-brand-primary">
+                        <input type="text" inputmode="numeric" id="wallet-initial-input" oninput="formatCurrencyInputField(this)" placeholder="0" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base font-bold tabular-nums focus:outline-none focus:border-brand-primary">
                     </div>
                 </div>
                 <div>
@@ -684,6 +694,57 @@
                     <div id="new-wallet-icon-picker" class="grid grid-cols-6 gap-2"></div>
                 </div>
                 <button type="submit" class="w-full bg-brand-primary hover:bg-indigo-600 text-white font-semibold py-3 rounded-xl shadow-md transition mt-2 cursor-pointer">Simpan Dompet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 1B: Pindah Uang Antar Kantong -->
+    <div id="modal-transfer-wallet" onclick="if(event.target === this) closeModal('modal-transfer-wallet')" class="fixed inset-0 bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 dark:border dark:border-slate-800 rounded-[28px] max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white leading-tight">Pindah Uang</h3>
+                        <p class="text-xs text-slate-400">Transfer saldo antar kantong secara instan</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-transfer-wallet')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="handleTransferSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Dari Kantong (Asal)</label>
+                    <select id="transfer-from-select" onchange="updateTransferSourceInfo()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold focus:outline-none focus:border-brand-primary"></select>
+                    <p id="transfer-from-balance-info" class="text-[11px] text-slate-400 mt-1">Saldo tersedia: Rp 0</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ke Kantong (Tujuan)</label>
+                    <select id="transfer-to-select" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold focus:outline-none focus:border-brand-primary"></select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Nominal Pindah (IDR / Rp)</label>
+                        <button type="button" onclick="fillMaxTransferAmount()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Pindahkan Semua</button>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
+                        <input type="text" inputmode="numeric" id="transfer-amount-input" oninput="formatCurrencyInputField(this)" required placeholder="0" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base font-bold tabular-nums focus:outline-none focus:border-brand-primary">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan (Opsional)</label>
+                    <input type="text" id="transfer-note-input" placeholder="Contoh: Alokasi dana darurat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-brand-primary">
+                </div>
+                <p id="transfer-error-msg" class="hidden text-[11px] font-semibold text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2"></p>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeModal('modal-transfer-wallet')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs transition cursor-pointer">Batal</button>
+                    <button type="submit" id="btn-submit-transfer" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-3 rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        <span>Pindahkan Dana</span>
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -1875,7 +1936,7 @@
         }
 
         /* =========================================================
-           6. PICKER & CRUD KANTONG
+           6. PICKER, CRUD KANTONG & TRANSFER ANTAR KANTONG
         ========================================================== */
         function renderColorAndIconPickers(mode) {
             const isEdit = mode === 'edit';
@@ -1913,7 +1974,7 @@
         }
         function openNewWalletModal() {
             if (appState.wallets.length >= getMaxWalletsAllowed()) { showToast(`Akun Free maksimal ${getMaxWalletsAllowed()} kantong. Upgrade ke Pro!`, 'error'); openModal('modal-upgrade-pro'); return; }
-            document.getElementById('wallet-name-input').value = ''; document.getElementById('wallet-initial-input').value = '';
+            document.getElementById('wallet-name-input').value = ''; document.getElementById('wallet-initial-input').value = '0';
             const usedCats = appState.wallets.map(w => w.category);
             document.getElementById('wallet-category-input').value = ALL_WALLET_CATEGORIES.find(c => !usedCats.includes(c)) || 'Cash';
             handleCategoryPresetChange(); openModal('modal-new-wallet');
@@ -1923,7 +1984,8 @@
             if (appState.wallets.length >= getMaxWalletsAllowed()) { closeModal('modal-new-wallet'); openModal('modal-upgrade-pro'); return; }
             const category = document.getElementById('wallet-category-input').value;
             const name = document.getElementById('wallet-name-input').value.trim();
-            const initialBalance = parseCurrencyInput(document.getElementById('wallet-initial-input').value);
+            const rawBalance = document.getElementById('wallet-initial-input').value;
+            const initialBalance = rawBalance ? parseCurrencyInput(rawBalance) : 0;
             if (!name) return;
             const newWallet = { id: 'wallet-' + Date.now() + '-' + Math.floor(Math.random() * 1000), category, name, balance: initialBalance, initialBalance, lastNote: category, color: selectedNewColor, icon: selectedNewIcon };
             if (!(await upsertWalletToSupabase(newWallet))) return;
@@ -1931,6 +1993,112 @@
             if (appState.autoRecordEquity) { const pt = await recordEquitySnapshot(`Tambah ${name} (+${formatMoney(initialBalance)})`); await upsertEquityToSupabase(pt); }
             saveState(); renderAll(); closeModal('modal-new-wallet'); showToast(`Dompet "${name}" berhasil ditambahkan`);
         }
+
+        /* --- TRANSFER ANTAR KANTONG --- */
+        function openTransferModal() {
+            if (appState.wallets.length < 2) {
+                showToast('Minimal harus ada 2 kantong untuk memindahkan uang', 'error');
+                return;
+            }
+            const fromSelect = document.getElementById('transfer-from-select');
+            const toSelect = document.getElementById('transfer-to-select');
+            const errEl = document.getElementById('transfer-error-msg');
+            if (errEl) errEl.classList.add('hidden');
+
+            const optionsHtml = appState.wallets.map(w =>
+                `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} (${escapeHtml(formatMoney(w.balance, true))})</option>`
+            ).join('');
+
+            fromSelect.innerHTML = optionsHtml;
+            toSelect.innerHTML = optionsHtml;
+            toSelect.selectedIndex = 1;
+
+            document.getElementById('transfer-amount-input').value = '';
+            document.getElementById('transfer-note-input').value = '';
+            updateTransferSourceInfo();
+            openModal('modal-transfer-wallet');
+            if (window.lucide) lucide.createIcons();
+        }
+        function updateTransferSourceInfo() {
+            const fromId = document.getElementById('transfer-from-select').value;
+            const w = appState.wallets.find(x => x.id === fromId);
+            const infoEl = document.getElementById('transfer-from-balance-info');
+            if (infoEl && w) {
+                infoEl.textContent = `Saldo tersedia: ${formatMoney(w.balance, true)}`;
+            }
+        }
+        function fillMaxTransferAmount() {
+            const fromId = document.getElementById('transfer-from-select').value;
+            const w = appState.wallets.find(x => x.id === fromId);
+            if (!w) return;
+            document.getElementById('transfer-amount-input').value = formatCurrencyNumber(w.balance);
+        }
+        async function handleTransferSubmit(e) {
+            e.preventDefault();
+            const fromId = document.getElementById('transfer-from-select').value;
+            const toId = document.getElementById('transfer-to-select').value;
+            const amount = parseCurrencyInput(document.getElementById('transfer-amount-input').value);
+            const note = document.getElementById('transfer-note-input').value.trim();
+            const errEl = document.getElementById('transfer-error-msg');
+            const btn = document.getElementById('btn-submit-transfer');
+
+            if (errEl) errEl.classList.add('hidden');
+
+            if (fromId === toId) {
+                if (errEl) { errEl.textContent = 'Kantong asal dan tujuan tidak boleh sama.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+            if (amount <= 0) {
+                if (errEl) { errEl.textContent = 'Nominal transfer harus lebih dari Rp 0.'; errEl.classList.remove('hidden'); }
+                return;
+            }
+
+            const fromWallet = appState.wallets.find(w => w.id === fromId);
+            const toWallet = appState.wallets.find(w => w.id === toId);
+            if (!fromWallet || !toWallet) return;
+
+            if ((Number(fromWallet.balance) || 0) < amount) {
+                if (errEl) { errEl.textContent = `Saldo di "${fromWallet.name}" tidak mencukupi.`; errEl.classList.remove('hidden'); }
+                return;
+            }
+
+            if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+            try {
+                const prevFromBal = Number(fromWallet.balance) || 0;
+                const prevToBal = Number(toWallet.balance) || 0;
+                const prevFromNote = fromWallet.lastNote;
+                const prevToNote = toWallet.lastNote;
+
+                fromWallet.balance = prevFromBal - amount;
+                toWallet.balance = prevToBal + amount;
+                fromWallet.lastNote = note ? `Transfer ke ${toWallet.name}: ${note}` : `Transfer ke ${toWallet.name}`;
+                toWallet.lastNote = note ? `Dari ${fromWallet.name}: ${note}` : `Terima dari ${fromWallet.name}`;
+
+                const ok1 = await upsertWalletToSupabase(fromWallet, true);
+                const ok2 = await upsertWalletToSupabase(toWallet, true);
+                if (!ok1 || !ok2) {
+                    fromWallet.balance = prevFromBal;
+                    toWallet.balance = prevToBal;
+                    fromWallet.lastNote = prevFromNote;
+                    toWallet.lastNote = prevToNote;
+                    return;
+                }
+
+                if (appState.autoRecordEquity) {
+                    const label = `Pindah ${formatMoney(amount)}: ${fromWallet.name} → ${toWallet.name}`;
+                    const pt = await recordEquitySnapshot(label);
+                    await upsertEquityToSupabase(pt);
+                }
+
+                saveState();
+                renderAll();
+                closeModal('modal-transfer-wallet');
+                showToast(`Berhasil memindahkan ${formatMoney(amount)} ke ${toWallet.name}`);
+            } finally {
+                if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+            }
+        }
+
         function openEditWalletModal(walletId) {
             const idx = appState.wallets.findIndex(w => w.id === walletId); if (idx === -1) return;
             const w = appState.wallets[idx];
